@@ -18,7 +18,7 @@ Can one worker run the same deterministic computation across native and web host
 | iOS | Xcode 26.2, iPhone 17 Simulator, iOS 26.2 arm64 | UIKit, Node.js 26.15.1 and Node-API 8 | Absent in this build |
 | iPhoneOS | arm64, deployment target 16.4 | Linked app and two frameworks | No runtime test |
 
-The sample was compiled against existing builds of the pinned runtime. The platform build scripts are supplied for inspection and reconstruction. A complete clean compilation of each Node runtime with the extracted scripts remains unverified. The live consumer checks use actual app processes and browser workers. Physical hardware measurements are pending.
+The sample was compiled against existing builds of the pinned runtime. The platform build scripts are supplied for inspection and reconstruction. A complete clean compilation of each Node runtime with the extracted scripts remains unverified. The live consumer checks use actual app processes and browser workers. Physical hardware measurements of this sample are pending. Physical devices appear only with the separate application, for example in [graphics on phones](docs/phone-graphics.md).
 
 ### Runtime file sizes
 

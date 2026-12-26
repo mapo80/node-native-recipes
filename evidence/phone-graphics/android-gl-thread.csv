@@ -1,0 +1,9 @@
+order,device,gl_calls_on,frames_per_second,interval_p50_ms,interval_p95_ms,interval_p99_ms,frames,seconds,simulation_steps_per_second,ended
+1,tablet,separate thread,19.4,48.07,95.45,121.57,891,46,54.8,stopped after a fixed time
+2,tablet,JavaScript thread,19.4,49.34,69.44,88.19,894,46,59.2,stopped after a fixed time
+3,tablet,JavaScript thread,19.2,49.69,71.12,86.06,883,46,59.2,stopped after a fixed time
+4,tablet,separate thread,19.0,48.54,95.92,132.17,873,46,54.7,stopped after a fixed time
+5,phone,separate thread,47.0,19.93,32.16,41.06,2164,46,59.2,stopped after a fixed time
+6,phone,JavaScript thread,37.4,22.83,46.77,71.4,1722,46,59.3,stopped after a fixed time
+7,phone,JavaScript thread,40.7,22.29,37.35,51.7,1870,46,59.3,stopped after a fixed time
+8,phone,separate thread,44.6,20.92,36.5,50.23,2008,45,60.4,stopped after a fixed time

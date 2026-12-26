@@ -102,7 +102,34 @@ JOBS=4 ./build.sh ios
 
 [The iOS build](../runtime/ios.sh) links Node and its dependencies into a dynamic framework and exports a limited symbol set. [The sample](../example/ios.sh) builds a separate framework for the extension, sets the run path and checks the SDK platform. For a larger C++ library, [the image add-on](image.md#ios) builds one framework per SDK with CMake. The iPhoneOS output in `.build/ios/Worker.app` has no device provisioning or distribution signature. It requires your own identifiers, signing identity, provisioning and install process.
 
-Before you tune anything else on a phone, read [two runtime settings that mattered on a physical iPhone](ios-runtime.md).
+Before you tune anything else on a phone, read [two runtime settings that mattered on a physical iPhone](ios-runtime.md). If your app draws with the GPU, continue with [graphics on phones](phone-graphics.md).
+
+### Install on your own iPhone
+
+The simulator uses the Mac's processor, so only a physical phone tells you how fast the app is. We used these steps for the separate application, on an iPhone X with iOS 16.7. The sample in this repository has not been through them.
+
+1. **Get a profile.** Add your Apple account in Xcode. Make an empty iOS app project with the bundle identifier you want, choose your team and press Run once with the phone connected. Xcode registers the phone and downloads a provisioning profile. With a free personal team the profile lasts seven days.
+2. **Allow it on the phone.** From iOS 16 on, turn on Developer Mode under Settings, Privacy & Security. Then trust your developer certificate under Settings, General, VPN & Device Management. Install later builds over the old one: after removing the app we would have had to trust the certificate again.
+3. **Sign from the inside out.** Every framework, `.dylib` and `.node` file needs a signature, and the app comes last. The bundle identifier must match the profile.
+
+```sh
+app=".build/ios/Worker.app"
+profile="/path/to/your.mobileprovision"
+identity="YOUR_CERTIFICATE_SHA1"      # security find-identity -v -p codesigning
+
+security cms -D -i "$profile" > profile.plist
+plutil -extract Entitlements xml1 -o entitlements.plist profile.plist
+cp "$profile" "$app/embedded.mobileprovision"
+find "$app" \( -name '*.framework' -o -name '*.dylib' -o -name '*.node' \) -prune -print0 |
+  while IFS= read -r -d '' part; do codesign -f -s "$identity" --timestamp=none "$part"; done
+codesign -f -s "$identity" --timestamp=none --entitlements entitlements.plist "$app"
+codesign --verify --deep --strict "$app"
+```
+
+4. **Install it.** Apple's `xcrun devicectl` works with iOS 17 and later. For the older phone we used [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), a separate GPL-3.0 tool: `pymobiledevice3 apps install "$app"`. Its other commands copy the app's Documents folder back to the Mac and take a screenshot of the real screen.
+5. **Compare the screen with your own measurements.** Our first build ran and reported good frames while the screen was black, because its window had been opened hidden.
+
+If you have more than one certificate in the keychain, name the one you mean by its fingerprint. A name can match several.
 
 ### Why these constraints matter
 

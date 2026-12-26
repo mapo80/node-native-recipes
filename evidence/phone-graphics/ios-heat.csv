@@ -1,0 +1,4 @@
+order,battery_start_c,battery_end_c,frames_per_second,interval_p95_ms,interval_p99_ms,frames_shown_a_refresh_late_percent,frames_over_50_ms
+1,37.1,38.9,59.3,16.9,33.4,1.4,6
+2,39,40.2,44.8,50.0,50.2,26,167
+3,40.3,41.0,35.3,50.0,50.2,65,120

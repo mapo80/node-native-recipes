@@ -11,6 +11,7 @@
 | [Cross-platform image add-on](docs/image.md) | One C++17 source with a Node-API binding, a JavaScript version with identical output, and builds for macOS, Windows, Linux, Android and iOS |
 | [TypeScript compiled ahead of time](docs/compile.md) | One TypeScript synthesizer that runs in Node.js and, as a native library without a JIT, on macOS, in the iOS Simulator and on an Android tablet. Linked for iOS devices |
 | [iOS runtime settings](docs/ios-runtime.md) | Two settings that mattered on a physical iPhone: V8's young generation in lite mode and the priority of a busy audio worker |
+| [Graphics on phones](docs/phone-graphics.md) | What limited a 3D app on three physical devices: a window setting on iOS, the choice of graphics backend on Android, and how to compare versions on a warm phone |
 | [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
 | [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and image code are not part of this repository. The image add-on here was written separately. |
 
@@ -129,7 +130,7 @@ Commands below assume Bash on Apple silicon and the tools listed on each platfor
 | [iOS Simulator arm64](docs/mobile.md#ios) | `./build.sh ios-simulator` | `./example/ios.sh ios-simulator && ./test/ios-simulator.sh` | iPhone 17 Simulator |
 | [iOS device arm64](docs/mobile.md#ios) | `./build.sh ios` | `./example/ios.sh ios` | Link and binary layout only |
 
-The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows has no measured results here. One physical Android phone appears in [the application comparison](RESULTS.md#application-comparisons).
+The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows has no measured results here. Physical devices appear only with the separate application: [comparisons](RESULTS.md#application-comparisons), [compiled TypeScript](docs/compile.md#in-a-whole-application), [iOS runtime settings](docs/ios-runtime.md) and [graphics on phones](docs/phone-graphics.md). To try the sample on your own iPhone, [sign and install it](docs/mobile.md#install-on-your-own-iphone).
 
 ### Image add-on
 
