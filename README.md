@@ -51,15 +51,18 @@ The sample was compiled against existing builds of the pinned runtime. The [test
 
 ## What we measured
 
-The same worker counts values over 20 in a typed array. Each batch visits 4,194,304 elements. The mobile environments ran on the same M2 Pro Mac as the desktop process. The values below are medians of 32 batches in one session.
+The same worker counts values over 20 in a typed array. Each batch visits 4,194,304 elements. The mobile environments ran on the same M2 Pro Mac as the desktop process. Each cell below is the median of 32 batches from a single run.
 
-| Native host | JavaScript | C via Node-API | Paired rounds won by C |
-|---|---:|---:|---:|
-| macOS | 3.294 ms | 0.614 ms | 32/32 |
-| Android emulator | 3.531 ms | 0.625 ms | 32/32 |
-| iOS Simulator, JIT-less V8 | 166.248 ms | 0.645 ms | 32/32 |
+| Host | JS run 1 (ms) | JS run 2 (ms) | C run 1 (ms) | C run 2 (ms) |
+|---|---:|---:|---:|---:|
+| macOS | 3.294 | 3.297 | 0.614 | 0.614 |
+| Android emulator | 3.531 | 16.437 | 0.625 | 0.617 |
+| iOS Simulator, JIT-less V8 | 166.248 | 177.226 | 0.645 | 0.622 |
+| Chromium | 3.300 | 3.950 | — | — |
+| Firefox | 3.000 | 3.000 | — | — |
+| WebKit | 2.500 | 3.000 | — | — |
 
-The pure JavaScript browser medians were 3.300 ms for Chromium, 3.000 ms for Firefox and 2.500 ms for WebKit. The iOS run had high host load. These measurements describe a single tight loop. They exclude app startup, rendering and I/O.
+Both runs favored C for this loop on all three native hosts. Android JS varied substantially between sessions. The iOS Simulator ran while the Mac was busy with simulator startup. The browser has no native add-on here. These numbers exclude app startup, rendering and I/O.
 
 **[See distributions, raw samples and charts](docs/performance.md)** · [Why the build choices matter](docs/node.md) · [Real graphics workload and an inconclusive optimization](docs/case-study.md)
 

@@ -34,7 +34,8 @@ function check(data, host) {
   }
   if (host === 'browser') return;
   assert.equal(data.node, expectedVersion);
-  assert.equal(data.arch, host === 'mac' ? process.arch : 'arm64');
+  // All recorded native targets are arm64. The reader may run on another architecture.
+  assert.equal(data.arch, 'arm64');
   assert.equal(data.napi, true);
   assert.equal(data.wasm, host !== 'ios-simulator');
 }
@@ -43,6 +44,8 @@ test('a report from the wrong host or an incomplete native check fails', () => {
   const valid = { platform: 'android', arch: 'arm64', node: expectedVersion, worker: true,
     napi: true, wasm: true, benchmark: { js: Array(trials).fill(5), addon: Array(trials).fill(1) }, measurement: summarize(sample()) };
   check(valid, 'android');
+  check({ ...valid, platform: 'darwin' }, 'mac');
+  assert.throws(() => check({ ...valid, platform: 'darwin', arch: 'x64' }, 'mac'), assert.AssertionError);
   assert.throws(() => check(valid, 'mac'), assert.AssertionError);
   assert.throws(() => check(valid, 'ios-simulator'), assert.AssertionError);
   assert.throws(() => check(valid, 'browser'), assert.AssertionError);

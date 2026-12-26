@@ -53,7 +53,15 @@ The native checks load a C extension in the main environment and in the worker. 
 3. Record elapsed time in milliseconds with `performance.now()`. Include the loop, argument boundary, 32 calls and correctness checks. Exclude module loading, launch, worker startup, input construction, result messaging, disk I/O, rendering and signing.
 4. Sort a copy of the samples. For 32 values take the mean of observations 16 and 17 for the median and observation 31 for p95. Report the maximum. For each native round divide JS time by C time and take the median of those paired ratios.
 
-This series uses one run per environment under variable system load. Around the simulator measurement the host 1-minute load average reached about 87. The native and JS samples were paired inside the worker, but scheduling noise can affect the two differently. The samples share a worker and hardware. They are correlated. Browsers can reduce clock precision. The data do not measure app startup, energy, UI smoothness or the performance of a physical phone. Do not extrapolate these ratios to an entire application.
+### What changed on a repeat run
+
+The second series used fresh processes and fresh virtual devices on the same Mac. The worker, batch size and packaged runtime versions matched the first series. The checkout and build output locations changed. The Android virtual device used an external drive in both sessions. Both emulator runs reported 4,096-byte pages.
+
+* Android JS moved from 3.531 to 16.437 ms per batch. The C median moved from 0.625 to 0.617 ms. The two runs cannot isolate a cause for the JS variation.
+* iOS Simulator JS moved from 166.248 to 177.226 ms, with C at 0.645 and 0.622 ms. Simulator startup created substantial host contention in both sessions. The host one-minute load average reached about 87 around the first run and exceeded 180 during the second simulator boot. These are deliberately retained as observations under load.
+* A fresh run on macOS kept the JS median near 3.3 ms, while its maximum changed from 32.794 to 3.850 ms. Inspect the tails before choosing a latency budget.
+
+This is a low-level benchmark with correlated samples. Pairing helps with ordering effects. Scheduling can still affect the two implementations differently. Browser timers can have coarse precision. The data do not measure app startup, energy, UI smoothness or the performance of a physical phone. Do not extrapolate these ratios to an entire application.
 
 ## 3. Reproduce the analysis
 
@@ -65,7 +73,7 @@ node test/report.test.mjs
 node test/report.mjs | diff -u docs/performance.md -
 ```
 
-For new timings, run all [four platform examples](README.md#pick-a-build) and use `node test/report.mjs .build`. Save new runs separately if you want to compare toolchains. The links printed by the generator point to the standard evidence locations. Replace the six files with a matched run before committing an updated report. A replay verifies consistency of captured data and cannot attest to the device that produced it.
+For new timings, run all [four platform examples](README.md#pick-a-build) and use `node test/report.mjs .build`. Use `node test/report.mjs evidence` or `node test/report.mjs evidence/repeat` to print a single recorded session. The default generator validates both sessions, then prints the first distribution and the side-by-side medians. A replay verifies consistency of captured data and cannot attest to the device that produced it.
 
 ## 4. Packaging and failure cases
 
@@ -76,7 +84,7 @@ For new timings, run all [four platform examples](README.md#pick-a-build) and us
 | [Host validation](test/check.mjs) | Reject wrong host, missing fields, synthetic-only reports and invalid timings | Independent device provenance |
 | [Worker tests](test/timing.mjs) | Worker replies, exact typed array offset and alternating threshold, wrong answer rejected | Real application input sizes |
 | [Binary layout](evidence/layout.txt) | Six Apple arm64 Mach-O checks with SDK platform and minimum OS 16.4, simulator signature, four APK libraries, APK signature and 16 KB ZIP alignment | Signed iPhone app and actual 16 KB Android device |
-| [Statistical tests](test/report.test.mjs) | Even and odd median, nearest rank p95, pairing, missing and invalid observations | Replication over sessions, hardware and thermal states |
+| [Statistical tests](test/report.test.mjs) | Even and odd median, nearest rank p95, pairing, missing and invalid observations | More sessions, other hardware and thermal states |
 
 Two regression cases are especially easy to miss. A report copied from a Mac once passed in an Android folder. A cached executable with the correct digest lost its execution bit and was still accepted. Both cases now have explicit negative tests. The ELF checker also reads the complete header before matching the machine type, avoiding a false failure from a closed output pipe.
 

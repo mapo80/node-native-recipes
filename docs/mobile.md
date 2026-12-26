@@ -66,7 +66,7 @@ node test/check.mjs .build/android/result.json
 
 1. [The container](../runtime/android/Dockerfile) pairs host LLVM 21 with the Android NDK r29 sysroot and runtime libraries. [The build](../runtime/android.sh) uses separate host and target compilers, Ninja and one linker at a time. A temporary container is removed at exit. Docker may keep the build image and layers.
 2. [The APK script](../example/android.sh) builds the C counter and [JNI bridge](../example/android/main.cpp), compiles [the Activity](../example/android/Host.java), bundles four arm64 libraries and the modules, then aligns and signs a **debug** APK with a fresh throwaway key. The launcher in `out/android/node` is separate from the APK. Each new key prevents updating an earlier installation in place.
-3. [The test](../test/android-emulator.sh) creates an isolated API 35 AVD on port 5584. Keep that port free. It checks the AVD name, targets that serial, installs the APK, waits for the report and removes its own AVD. It never uses an unspecified adb device. Boot failures are logged in `.build/android/emulator.log`.
+3. [The test](../test/android-emulator.sh) creates an isolated API 35 AVD on port 5584. Keep that port free. Allow at least 8 GiB of free space on the volume holding the project after building the APK. The reference emulator required 7,372.8 MiB to create its data partition. If this check fails, choose a checkout on a volume with more room. It checks the AVD name, targets that serial, installs the APK, waits for the report and removes its own AVD. It never uses an unspecified adb device. Boot failures are logged in `.build/android/emulator.log`.
 
 ### Android-specific issues
 

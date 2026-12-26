@@ -59,4 +59,19 @@ The charts use separate vertical scales. Values include the per-call boundary ch
 * [Firefox](../evidence/browser/firefox.json)
 * [WebKit](../evidence/browser/webkit.json)
 
+## Repeat run
+
+New processes, new virtual devices, same workload. This second session used a separate working directory on the same Mac. Each cell reports a median in ms. The raw links include all 32 rounds. A dash means a native add-on does not run in that environment.
+
+| Host | JS run 1 | JS run 2 | C run 1 | C run 2 | Second-run paired ratio |
+|---|---:|---:|---:|---:|---:|
+| [macOS](../evidence/repeat/mac/result.json) | 3.294 | 3.297 | 0.614 | 0.614 | 5.38× |
+| [Android emulator](../evidence/repeat/android/result.json) | 3.531 | 16.437 | 0.625 | 0.617 | 26.79× |
+| [iOS Simulator](../evidence/repeat/ios-simulator/result.json) | 166.248 | 177.226 | 0.645 | 0.622 | 236.14× |
+| [Chromium](../evidence/repeat/browser/chromium.json) | 3.300 | 3.950 | — | — | — |
+| [Firefox](../evidence/repeat/browser/firefox.json) | 3.000 | 3.000 | — | — | — |
+| [WebKit](../evidence/repeat/browser/webkit.json) | 2.500 | 3.000 | — | — | — |
+
+To inspect the second run alone, use `node test/report.mjs evidence/repeat` from the repository root.
+
 [Protocol and limitations](../RESULTS.md) · [Benchmark source](../example/shared/benchmark.mjs) · [Table generator](../test/report.mjs)
