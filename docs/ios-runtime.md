@@ -25,7 +25,7 @@ node --jitless --lite-mode $sizes -e "$code"                    # 2097152, the s
 node --jitless --lite-mode --no-lite-mode $sizes -e "$code"     # 33554432
 ```
 
-In an embedded host, put the same words before the script in the arguments of `node::Start`. The build still has no JIT: that comes from `--jitless`, which is set separately.
+In an embedded host, put the same words before the script in the arguments of `node::Start`. The build still has no JIT: that comes from `--jitless`, which is set separately. Keep that word in the arguments. On a desktop Node.js, which has a JIT, `--lite-mode --no-lite-mode` without `--jitless` brings WebAssembly back.
 
 | Order | Setting | New space | Collections in 40 s | Collection | Main thread busy | Time to an interactive scene | Peak memory |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -37,13 +37,25 @@ In an embedded host, put the same words before the script in the arguments of `n
 
 Read the table with care. The drop in collections is large and repeats. The rest of the gain has more than one possible cause: `--no-lite-mode` changes other defaults of V8 as well, and in row 2 a background worker ran at a higher priority class. Collection itself accounts for about a third of the time saved. Measure your own program with and without all three words.
 
+The same program on a desktop, with `--jitless` in every row, separates the space from the other defaults of lite mode:
+
+| Setting | Collections |
+|---|---:|
+| Lite mode | 4,043 |
+| Lite mode, maximum 16 | 4,043 |
+| Lite mode, both sizes 16 | 3,786 |
+| No lite mode, both sizes 1 | 3,786 |
+| No lite mode, both sizes 16 | 230 |
+
+So the number of collections follows the size of the space, and lite mode has to go for the size to be accepted. Each collection takes longer in the larger space: about 0.7 ms instead of 0.27 ms on the phone.
+
 * **It costs memory.** Here about 90 MB at the peak. Try 4 and 8 MiB and keep the smallest that works for you.
 * **Check that it took effect.** `v8.getHeapSpaceStatistics()` reports the size of `new_space`.
 * **Worker threads have their own heap.** Set `resourceLimits.maxYoungGenerationSizeMb` where a worker allocates much. We have not measured that.
 
 ## Keep a busy worker off the real-time class
 
-An audio library may ask for real-time priority for the thread that fills its buffers. That is right for a short callback. If the thread runs a JavaScript synthesizer that needs a whole core, it takes one of the phone's two fast cores and keeps it. The main thread, although it has the class for user interaction, is then pushed to a slow core half of the time.
+An audio library may ask for real-time priority for the thread that fills its buffers. That is right for a short callback. If the thread runs a JavaScript synthesizer that needs a whole core, it can hold one of the phone's two fast cores. In our samples the worker was on a fast core nearly all the time, and the main thread, although it has the class for user interaction, was on a slow core half of the time.
 
 | | Synthesizer in JavaScript | No synthesizer |
 |---|---:|---:|
@@ -53,7 +65,7 @@ An audio library may ask for real-time priority for the thread that fills its bu
 | Audio worker busy | 984 ms/s | 0 |
 | Time to an interactive scene | 19.7 s | 14.0 s |
 
-[Raw values](../evidence/ios-runtime/audio-thread.csv). One session each.
+[Raw values](../evidence/ios-runtime/audio-thread.csv). One session each. Taking the synthesizer away removes its load as well as its priority, so this table does not say which of the two did the harm. We have not run the same worker at normal priority.
 
 The remedy was to make the work small, not to lower its priority: [the synthesizer compiled ahead of time](compile.md#in-a-whole-application) runs inside the audio callback and leaves the fast core free.
 
