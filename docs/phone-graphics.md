@@ -13,6 +13,7 @@ This page is for an app that embeds Node.js and draws a 3D scene itself, without
 | If you see this | Look here |
 |---|---|
 | iOS: the CPU and the GPU both have time to spare, and frames still take two refreshes | [Keep the window's layer framebufferOnly](#ios-keep-the-windows-layer-framebufferonly) |
+| The interface over your 3D scene costs as much as the scene | [Do not blend empty layers](#do-not-blend-empty-layers) |
 | Android: WebGPU over Vulkan is slow on older hardware | [Try the system's OpenGL ES](#android-try-the-systems-opengl-es) |
 | Android: the GPU hangs, or a simple 2D pass takes hundreds of milliseconds | [Avoid storage buffers](#android-avoid-storage-buffers-in-a-2d-pass) |
 | Android: the JavaScript thread spends its time inside GL calls | [Play the calls on a second thread](#android-play-gl-calls-on-a-second-thread) |
@@ -52,7 +53,7 @@ With the property off, a late frame waited 22.5 ms for its drawable instead of 4
 
 ### Do not judge by GPU milliseconds alone
 
-The phone raises its GPU clock when there is more to do. We added a constant pass that takes 1.9 ms by itself. The total rose by only 0.3 ms, and the scene's own pass became faster with the same content, from 7.8 to 6.9 ms. So a saving in GPU work may not show up in milliseconds per frame. Count the frames that miss their refresh.
+The phone raises its GPU clock when there is more to do. We added a constant pass that takes 1.9 ms by itself. The total rose by only 0.3 ms, and the scene's own pass became faster with the same content, from 7.8 to 6.9 ms. So a saving in GPU work may not show up in milliseconds per frame. Count the frames that miss their refresh. To compare the amount of work, add the same constant pass to both versions and divide by its time.
 
 ### Repeat the run while the phone is hot
 
@@ -67,6 +68,27 @@ The same build then played three whole sessions, three seconds apart.
 [Raw values](../evidence/phone-graphics/ios-heat.csv). The app limits itself to 30 frames per second when it falls behind, which is part of the drop in sessions 2 and 3.
 
 The main thread needed 8.1 ms for a median frame in the first session and 12.0 ms when hot, for the same content. **This application does not hold 60 on a hot iPhone X yet.** One cool run would have hidden that.
+
+## Do not blend empty layers
+
+An interface group with an opacity is usually drawn into a texture of its own and then blended over the scene. In this application such a group holds a few items at the edges, but its texture is as large as the window. Blending all of it means reading and writing every pixel a second time, nearly all of them for nothing. Items with zero opacity were drawn as well.
+
+Two changes, with the same pixels as before:
+
+* **Blend a layer only where something is on it.** Divide the window into squares of 64 pixels, mark those that an item can reach, join them into a few rectangles, and draw the layer once per rectangle with a scissor or clipped quads. Here they cover 12 to 15% of the window.
+* **Give invisible items no size** in the vertex shader. Keep the ones that are fading in.
+
+| Device | What was measured | Before | After | Interface off |
+|---|---|---:|---:|---:|
+| Phone, Adreno 540 | GPU time per frame | 16.5 to 18.5 ms | 12.2 ms | 11.9 ms |
+| Tablet, Mali-G51 | Median frame interval | 47.3 ms | 42.3 ms | 39.5 ms |
+| iPhone X | GPU work, relative | 100% | 57% | not measured |
+
+Each row was measured by turns within one session. For the iPhone we divided the GPU time by that of a constant pass, because its clock changes with the load. The same setting measured twice differed by 0.5%.
+
+[Raw values](../evidence/phone-graphics/empty-layers.csv)
+
+A browser does this for you when it composites a page. A renderer of your own has to do it itself.
 
 ## Android: try the system's OpenGL ES
 

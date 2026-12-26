@@ -1,0 +1,4 @@
+device,measure,before,after,interface_off
+phone Adreno 540,GPU ms per frame,16.5 to 18.5,12.2,11.9
+tablet Mali-G51,median frame interval ms,47.3,42.3,39.5
+iPhone X,GPU time divided by a constant pass,11.3,6.46 and 6.43,
