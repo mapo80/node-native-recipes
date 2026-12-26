@@ -64,7 +64,11 @@ The same worker counts values over 20 in a typed array. Each batch visits 4,194,
 
 Both runs favored C for this loop on all three native hosts. Android JS varied substantially between sessions. The iOS Simulator ran while the Mac was busy with simulator startup. The browser has no native add-on here. These numbers exclude app startup, rendering and I/O.
 
-**[See distributions, raw samples and charts](docs/performance.md)** · [Why the build choices matter](docs/node.md) · [Real graphics workload and an inconclusive optimization](docs/case-study.md)
+**[See distributions, raw samples and charts](docs/performance.md)** · [Why the build choices matter](docs/node.md) · [Image and startup measurements](docs/case-study.md) · [Metal build recipe](docs/metal.md)
+
+### How the same approach worked in a renderer
+
+The separate [application case study](docs/case-study.md) follows image decoding, Node-API drawing loops, texture preparation and Metal compilation. In [six alternating installations](docs/case-study.md#with-the-integrated-outline-change) on one booted iOS Simulator, median time through the menus to a live session fell from **17.030 to 5.882 seconds**. Both versions used the same Node.js runtime. These are measurements of one application on the Mac. The [full sessions on newly created simulators](docs/case-study.md#full-application-runs) and [a visually incorrect build](docs/case-study.md#why-a-fast-run-was-rejected) show why a single timing can mislead.
 
 ## What to take into another project
 

@@ -63,6 +63,30 @@ The second series used fresh processes and fresh virtual devices on the same Mac
 
 This is a low-level benchmark with correlated samples. Pairing helps with ordering effects. Scheduling can still affect the two implementations differently. Browser timers can have coarse precision. The data do not measure app startup, energy, UI smoothness or the performance of a physical phone. Do not extrapolate these ratios to an entire application.
 
+### What changed in a graphics application
+
+A real application can spend most of its startup time outside the JavaScript engine. Use the [graphics measurements](docs/case-study.md) to decide what to isolate. The input files and renderer are application-specific. This repository publishes the numerical records and checks for that workload, alongside the separate runnable worker example.
+
+| Question | Observed on this Mac | What to check in another project |
+|---|---|---|
+| Is the bottleneck in a CPU loop? | Median process CPU for decoding, resizing and masking fell from 61.06 to 19.89 ms on macOS and from 86.89 to 33.62 ms on the Android emulator. | Include argument conversion and compare the exact output before adopting [Node-API](example/count.c). |
+| Is the renderer compiling the same work at every launch? | The iOS Simulator trace contained 104 library requests for 87 unique sources. | Separate calls by phase. Check the [Metal recipe](docs/metal.md) if the application owns its renderer. |
+| Can an apparently faster build lose part of its UI? | A build with a median below ten seconds lost its position and lap indicators in 12 of 18 samples. | [Reject the series](docs/case-study.md#why-a-fast-run-was-rejected) and test the live display separately from deterministic state. |
+| Do a native desktop path and the browser still agree? | In [50 screen pairs](docs/case-study.md#cross-check-a-desktop-host-and-a-browser), all per-screen limits passed and all 20 recorded states agreed. | Match the state before comparing RGB values. Give small but important regions their own thresholds. |
+
+For end-to-end startup, compare [fresh simulators](docs/case-study.md#full-application-runs) and [fresh installations in an already booted simulator](docs/case-study.md#same-simulator-comparison) separately. Neither series measures a physical phone.
+
+### Full sessions and repeated installations
+
+| Application on iOS Simulator | Observations | Median startup |
+|---|---:|---:|
+| Original version on one booted simulator | 3 re-installs | 17.030 s |
+| Integrated changes on that simulator | 3 re-installs | 5.882 s |
+| Intermediate version with the display restored | 3 full runs on new simulators | 11.049 s |
+| Integrated changes with a pre-build host load below 10 | 3 full runs on new simulators | 10.294 s |
+
+These four rows describe a private application running on the Mac. The experiment keeps the Node version, render scale and in-app timer constant. The pre-build load condition and the native stroke implementation changed together between the two full series. The [controlled stroke tests](docs/case-study.md#drawing-overlapping-outlines-with-node-api) isolate their drawing cost.
+
 ## 3. Reproduce the analysis
 
 From the repository root, using the developer Node.js installation, run the following. They validate saved evidence and regenerate the measured report. Use Bash for brace expansion.
@@ -70,6 +94,7 @@ From the repository root, using the developer Node.js installation, run the foll
 ```sh
 node test/check.mjs evidence/{mac,android,ios-simulator}/result.json evidence/browser/*.json
 node test/report.test.mjs
+node test/case-study.test.mjs
 node test/report.mjs | diff -u docs/performance.md -
 ```
 
@@ -84,6 +109,7 @@ For new timings, run all [four platform examples](README.md#pick-a-build) and us
 | [Host validation](test/check.mjs) | Reject wrong host, missing fields, synthetic-only reports and invalid timings | Independent device provenance |
 | [Worker tests](test/timing.mjs) | Worker replies, exact typed array offset and alternating threshold, wrong answer rejected | Real application input sizes |
 | [Binary layout](evidence/layout.txt) | Six Apple arm64 Mach-O checks with SDK platform and minimum OS 16.4, simulator signature, four APK libraries, APK signature and 16 KB ZIP alignment | Signed iPhone app and actual 16 KB Android device |
+| [Graphics case study](test/case-study.test.mjs) | Recompute image statistics, startup order, shader totals and full-run times from the CSV files. Keep the rejected series visible. | Visual inspection and private app builds require the original application |
 | [Statistical tests](test/report.test.mjs) | Even and odd median, nearest rank p95, pairing, missing and invalid observations | More sessions, other hardware and thermal states |
 
 Two regression cases are especially easy to miss. A report copied from a Mac once passed in an Android folder. A cached executable with the correct digest lost its execution bit and was still accepted. Both cases now have explicit negative tests. The ELF checker also reads the complete header before matching the machine type, avoiding a false failure from a closed output pipe.

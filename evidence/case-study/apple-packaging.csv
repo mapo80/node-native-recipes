@@ -1,0 +1,3 @@
+sdk_target,kind,minimum_os,frameworks,metal_libraries,metal_bytes,texture_format,regular_file_bytes
+simulator,trial,16.4,7,87,1028560,ETC2,96482599
+device,app,16.4,7,87,1026288,ASTC,97683270

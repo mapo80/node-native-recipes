@@ -108,6 +108,8 @@ JOBS=4 ./build.sh ios
 * [Apple's alternative browser engine entitlements](https://developer.apple.com/support/alternative-browser-engines/) have specific eligibility and usage requirements. The sample does not depend on them. Review [App Review Guidelines 2.5.2 and 2.5.6](https://developer.apple.com/app-store/review/guidelines/#software-requirements) for your application. Packaging a working binary gives no assurance of approval.
 * Keep the UIKit thread responsive. Move expensive deterministic preprocessing to the build or a bundled native implementation. Check the numerical result and [watchdog behavior](https://developer.apple.com/documentation/xcode/addressing-watchdog-terminations) on real hardware. A worker alone does not make an interpreted algorithm inexpensive.
 
+If a graphics app still waits after JavaScript work is complete, profile the renderer. The [Metal recipe](metal.md) explains how to identify repeated shader work and keep separate iOS device and simulator artifacts. The worker example runs without Metal.
+
 ## What to verify on a phone
 
 Test cold launch, interruptions during work, background and foreground, app termination, a clean reinstall and a storage failure. Record OS, device, page size where applicable, temperature, memory pressure and the exact binary. Compare repeated runs of the same workload. On iOS record Safari separately. On Android record the actual browser and ABI. Keep UI startup, worker compute time and battery consumption in separate columns.
