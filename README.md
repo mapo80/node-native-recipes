@@ -1,25 +1,15 @@
 # Node.js native build recipes
 
-**Run one JavaScript worker in a desktop process, a browser tab and two native mobile apps.** Build a small Node.js 26.15.1 runtime for each native host. Measure when a typed-array loop is worth moving into a C add-on. Inspect the raw observations before choosing an architecture.
+**Keep application logic in JavaScript and run expensive operations in a native library where measurements justify it.** This project shows how to embed a pinned Node.js runtime on mobile, ship a desktop process, and share a worker with a browser.
 
-[Performance report](RESULTS.md) · [Desktop](docs/desktop.md) · [Browser](docs/browser.md) · [Mobile](docs/mobile.md) · [Build internals](docs/node.md) · [Sources and credits](NOTICE.md)
+[Quick start](#start-in-a-minute) · [Architecture](#architecture) · [Build commands](#pick-a-build) · [Performance](RESULTS.md) · [Graphics case study](#graphics-application) · [Licenses](NOTICE.md)
 
-This is an independent set of build recipes and a runnable reference application. It is for teams that want to keep their existing JavaScript computation and control native packaging, startup and hardware access. You can try the shared code with just Node.js. The native examples require a compiler. No prebuilt runtimes, phone credentials or application assets are included.
-
-```mermaid
-flowchart TB
-    A["Shared ES modules · fixture, timing and checks"] --> B["Browser module worker"]
-    A --> C["Node.js worker_threads"]
-    B --> D["Chromium · Firefox · WebKit"]
-    C --> E["macOS · node executable"]
-    C --> F["Android · libnode.so"]
-    C --> G["iOS · NodeMobile.framework"]
-    E --> H["Same C counter · Node-API 8"]
-    F --> H
-    G --> H
-```
-
-**What is shared?** The worker and its computation. Browsers use their own JavaScript engine. The native hosts run Node.js. The C extension has one source file and a different binary for each ABI. Each mobile UI stays on the platform's main thread.
+| What you can use | What you get |
+|---|---|
+| [Build recipes](build.sh) | Source verification, target patches, reduced Node.js 26.15.1 builds and cache checks |
+| [Runnable example](example/shared/worker.mjs) | A browser page, a macOS process, an Android Activity and an iOS app running the same worker. Native hosts also run a small C extension. |
+| [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
+| [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and C++ image code stay outside this example. |
 
 ## Start in a minute
 
@@ -34,6 +24,74 @@ node test/report.mjs
 ```
 
 The first command after changing directory checks the fixture and rejects incomplete reports. The next measures the local JavaScript loop in a real worker. The last reads the saved results. For an interactive demo, [serve the four browser files](docs/browser.md).
+
+## Architecture
+
+A host starts the job. A worker creates its own input, computes the result and sends back a small message. The browser and native apps load the same worker source. Only the native example calls Node-API.
+
+```mermaid
+flowchart TB
+    Web["Browser page"] --> BW["Web Worker"]
+    Mac["macOS executable"] --> Entry["Node.js main.mjs"]
+    Android["Android Activity + JNI"] --> Embed["C++ host runs node::Start once"]
+    Apple["iOS UIKit + Objective-C++"] --> Embed
+    Embed --> Entry
+    Entry --> NW["Node worker_threads"]
+    BW --> Job["worker.mjs · measure.mjs · benchmark.mjs"]
+    NW --> Job
+    Job --> JS["JavaScript counter on all hosts"]
+    Job -->|Native benchmark only| C["count.c via Node-API 8"]
+    JS --> Msg["Summary and elapsed times"]
+    C --> Msg
+    Msg -->|Web| Page["Page output"]
+    Msg -->|Native| Record["main.mjs writes result.json"]
+```
+
+### Desktop
+
+The [macOS launcher](example/mac.sh) starts the pinned Node executable with [main.mjs](example/shared/main.mjs), a bundled `counter.node` path and a writable result path. The entry point loads the library with [`process.dlopen`](https://nodejs.org/docs/v26.15.1/api/process.html#processdlopenmodule-filename-flags), checks it and passes the path to a [worker thread](https://nodejs.org/docs/v26.15.1/api/worker_threads.html). The worker opens the library in its own Node environment. The main thread checks the reply before saving JSON.
+
+### Browser
+
+[The page](example/shared/index.html) loads [worker.mjs](example/shared/worker.mjs) over HTTP as a module worker. The worker uses `postMessage` to return the same fixture summary and the JavaScript timings. The page displays them and terminates the worker. The browser supplies its own engine. Node imports are confined to the native branch. [Run in three browsers](docs/browser.md).
+
+### Mobile
+
+Both shells keep the UI on the main thread. A separate thread calls [the C++ host](example/embed.h) with writable argument storage for `node::Start`. Node runs its own event loop and worker. The shell reads the result after Node returns. A failed launch or missing result is an error.
+
+| Host | Start and storage | Native libraries |
+|---|---|---|
+| [Android](docs/mobile.md#android) | [Activity](example/android/Host.java) copies modules from APK assets into app storage. A process-wide job runs the [JNI bridge](example/android/main.cpp). Reopening the Activity reuses that job. | `libhost.so`, `libnode.so`, `libc++_shared.so`, `libcounter.so` |
+| [iOS](docs/mobile.md#ios) | [UIKit host](example/ios/main.mm) runs the modules from its bundle on an `NSThread`, writes under Application Support and updates the label on the main queue. | `NodeMobile.framework` and `Counter.framework`, built separately for Simulator and device |
+
+This sample completes **one job per process**. A long-running app must also handle backgrounding, cancellation, input and shutdown. Test these in the actual host.
+
+### Data, ownership and errors
+
+1. [The fixture](example/shared/measure.mjs) generates 600 synthetic intervals. The expected median, p95 and p99 are 16, 26 and 53. Exactly 44 samples exceed 20 ms. These values check correctness.
+2. [The timed workload](example/shared/benchmark.mjs) creates a separate `Uint16Array` view with a nonzero offset. Each round alternates the order of the JS and C batches on native hosts. Each scan changes one threshold case and verifies the answer. A mismatch stops the run.
+3. [The C add-on](example/count.c) reads the supplied view during the synchronous call and returns a count. JavaScript owns the buffer. No pointer or JS handle survives the call. The entry point checks offsets, an empty view and a wrong element type.
+4. [The checker](test/check.mjs) verifies saved reports. [The report generator](test/report.mjs) turns the observations into [tables and charts](docs/performance.md). It can replay recorded data without a device.
+
+### Building the native stack
+
+```mermaid
+flowchart TD
+    Pin["Version, source digest, flags and target patches"] --> Make["build.sh · check recipe and output hashes"]
+    Make -->|Verified hit| Runtime["Runtime for one target"]
+    Make -->|Miss| Source["Verify archive and apply patches"]
+    Source --> Compile["Compile and stage files and license"]
+    Compile --> Runtime
+    API["Pinned headers + count.c"] --> Ext["Compile add-on for the same ABI"]
+    Runtime --> Host["Package host, runtime, add-on and ES modules"]
+    Ext --> Host
+    Host --> Test["Launch host and check output"]
+    Test --> Report["Keep raw observations and regenerate report"]
+```
+
+[Build flags](runtime/without.txt) trim the runtime. [The cache](runtime/cache.sh) checks recipe inputs, output files, executable modes and hashes. Start from a clean build directory after changing the SDK or toolchain. [Cache tests](test/cache.sh) and [patch checks](test/patches.sh) cover different failure modes.
+
+The mobile host uses the version-specific [Node C++ entry point](https://github.com/nodejs/node/blob/v26.15.1/src/node.h). The add-on uses [Node-API 8](https://nodejs.org/docs/v26.15.1/api/n-api.html), which provides ABI stability for that API. Compile separately for each OS, architecture and SDK. [Node build details](docs/node.md) describe the dependency and upgrade checks.
 
 ## Pick a build
 
@@ -66,7 +124,59 @@ Both runs favored C for this loop on all three native hosts. Android JS varied s
 
 **[See distributions, raw samples and charts](docs/performance.md)** · [Why the build choices matter](docs/node.md) · [Image and startup measurements](docs/case-study.md) · [Metal build recipe](docs/metal.md)
 
-### How the same approach worked in a renderer
+## Graphics application
+
+The [case study](docs/case-study.md) follows a long-running application with a shared JavaScript entry point, UI components, simulation and rendering code. It shows where the small worker pattern fits into a larger system. The diagram describes that application. The build commands above produce the independent counter sample.
+
+```mermaid
+flowchart TB
+    Web["Browser · page and browser APIs"] --> Shared["Shared JavaScript application"]
+    Desk["macOS · Node executable"] --> Host["Native adapters · events, storage, files, frames"]
+    Phone["Android and iOS · embedded Node"] --> Host
+    Host --> Shared
+    Shared --> UI["UI components and styles"]
+    UI -->|Web| DOM["Browser DOM and layout"]
+    UI -->|Native| Layout["Worker · layout, text and image preparation"]
+    Layout -->|Draw data| Paint["Overlay and compositing"]
+    Layout --> CPU["Image operations"]
+    Paint --> CPU
+    CPU -->|Enabled at build time| Addon["Node-API · C++ image library"]
+    Shared --> Scene["Simulation and scene renderer"]
+    Scene -->|Web| WebGPU["Browser WebGPU or WebGL 2"]
+    Scene -->|Native| Device["Dawn · shared WebGPU device"]
+    Paint --> Device
+    Device --> Surface["SDL window or mobile surface"]
+```
+
+| Layer | Desktop and mobile | Browser |
+|---|---|---|
+| Startup | A small launcher loads packaged modules and installs platform adapters before starting the application. | The page provides the environment and calls the shared entry point. |
+| Input, audio and storage | SDL routes input. A native Web Audio implementation drives sound. Host files hold persistent data. | Browser events, Web Audio and browser storage |
+| UI and frames | A worker lays out menus with Takumi. Drawing instructions and buffers return to the main thread. The overlay shares the scene's GPU device. | Browser layout, painting and frame scheduling |
+| Computation | macOS and Android use V8 with native WebAssembly. In the iOS `--jitless` build, known physics and layout modules are translated ahead of time with `wasm2c`. | The browser owns JavaScript and WebAssembly execution. |
+| GPU preparation | iOS prepares texture levels and [Metal libraries](docs/metal.md) at build time for each SDK. Other backends require their own measurements. | The browser and graphics driver control pipeline creation. |
+
+### Which work belongs in C++
+
+On iOS, a stateless image library decodes WebP, resizes images, rasterizes masks and overlapping outlines, blends pixels and reduces overlay images. A Node-API binding validates typed arrays and dimensions and returns pixels or writes into the supplied destination. The host chooses the packaged binary. The algorithms need no UI, storage or GPU access. Keep contour packing, buffer lifetime and rounding in the correctness tests.
+
+The first portability experiment timed **only** decode, resize and mask generation. The same three output buffers matched by digest on every iteration. The other operations need their own evidence.
+
+| Host | JS + Wasm elapsed | Native elapsed | JS + Wasm CPU | Native CPU |
+|---|---:|---:|---:|---:|
+| macOS arm64 | 68.60 ms | 22.88 ms | 61.06 ms | 19.89 ms |
+| Android emulator arm64 | 112.22 ms | 57.49 ms | 86.89 ms | 33.62 ms |
+
+These are medians of 32 warm iterations per implementation. The emulator ran on the same Mac. [Method and inputs](docs/case-study.md#image-work--macos-and-android) · [Raw image observations](evidence/case-study/image-work.csv)
+
+### Moving the library to desktop and Android
+
+The target design separates a C++17 core from the Node-API binding and platform packaging. A desktop `.node` module, Android shared object and iOS framework must each match their runtime. Windows and Linux require separate builds and tests. The browser continues to use web APIs.
+
+Start with a packaged desktop baseline. Measure each candidate against the same application, settings and inputs in alternating order. Check raw pixels and deterministic state, then compare time to an interactive screen, frame intervals, CPU, peak memory and package size. Repeat on Android. Switch each validated operation at build time and remove the superseded production path. Keep historical measurements and tests. A missing required library must fail the build or launch. A fast isolated loop alone cannot decide the change.
+
+### Full application results
+
 
 The separate [application case study](docs/case-study.md) follows image decoding, Node-API drawing loops, texture preparation and Metal compilation. In [six alternating installations](docs/case-study.md#with-the-integrated-outline-change) on one booted iOS Simulator, median time through the menus to a live session fell from **17.030 to 5.882 seconds**. Both versions used the same Node.js runtime. These are measurements of one application on the Mac. The [full sessions on newly created simulators](docs/case-study.md#full-application-runs) and [a visually incorrect build](docs/case-study.md#why-a-fast-run-was-rejected) show why a single timing can mislead.
 
