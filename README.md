@@ -2,13 +2,14 @@
 
 **Keep application logic in JavaScript and run expensive operations in a native library where measurements justify it.** This project shows how to embed a pinned Node.js runtime on mobile, ship a desktop process, and share a worker with a browser.
 
-[Quick start](#start-in-a-minute) · [Architecture](#architecture) · [Build commands](#pick-a-build) · [Image add-on](docs/image.md) · [Performance](RESULTS.md) · [Graphics case study](#graphics-application) · [Licenses](NOTICE.md)
+[Quick start](#start-in-a-minute) · [Architecture](#architecture) · [Build commands](#pick-a-build) · [Image add-on](docs/image.md) · [Compile TypeScript](docs/compile.md) · [Performance](RESULTS.md) · [Graphics case study](#graphics-application) · [Licenses](NOTICE.md)
 
 | What you can use | What you get |
 |---|---|
 | [Build recipes](build.sh) | Source verification, target patches, reduced Node.js 26.15.1 builds and cache checks |
 | [Runnable example](example/shared/worker.mjs) | A browser page, a macOS process, an Android Activity and an iOS app running the same worker. Native hosts also run a small C extension. |
 | [Cross-platform image add-on](docs/image.md) | One C++17 source with a Node-API binding, a JavaScript version with identical output, and builds for macOS, Windows, Linux, Android and iOS |
+| [TypeScript compiled ahead of time](docs/compile.md) | One TypeScript synthesizer that runs in Node.js and, as a native library without a JIT, on macOS, in the iOS Simulator and on an Android tablet. Linked for iOS devices |
 | [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
 | [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and image code are not part of this repository. The image add-on here was written separately. |
 
@@ -111,6 +112,10 @@ flowchart LR
 
 The guide explains [why each target needs its own binary](docs/image.md#why-one-source-and-one-binary-per-target), [thread and ownership rules](docs/image.md#threads-and-ownership) and [problems per system](docs/image.md#troubleshooting).
 
+### One TypeScript source, compiled where there is no JIT
+
+An add-on written in C++ is a second implementation to maintain. Where the expensive code is numeric TypeScript, a compiler can produce the native library from the same file. [The recipe](docs/compile.md) covers the exported calls, the memory shared with the host, the build for each target and the byte comparison with Node.js.
+
 ## Pick a build
 
 Commands below assume Bash on Apple silicon and the tools listed on each platform page. **Build one target at a time**. Run `./test/cache.sh` and `./test/patches.sh` before a long compile. The latter downloads and verifies the Node.js archive. A full compilation can take tens of minutes and many gigabytes.
@@ -138,6 +143,19 @@ These builds need no Node.js runtime build. The [full matrix](docs/image.md#buil
 | Windows x64, MSVC | [Recipe](docs/image.md#windows) | Not run |
 | Android arm64-v8a | `./example/image/build.sh android` | Linked only |
 | iOS device and Simulator | `./example/image/build.sh ios` or `ios-simulator` | Linked only |
+
+### Compiled TypeScript
+
+These builds need no Node.js runtime build either. [The recipe](docs/compile.md#run-it) lists the tools.
+
+| Target | Command | Status |
+|---|---|---|
+| macOS arm64 | `./example/compile/build.sh mac` | Built and run, same samples as Node.js |
+| iOS Simulator arm64 | `./example/compile/build.sh ios-simulator && ./test/compile-simulator.sh` | Built and run, same samples as Node.js |
+| iOS device arm64 | `./example/compile/build.sh ios` | Linked only |
+| Android arm64-v8a | `./example/compile/build.sh android` | Built and run on a tablet, same samples as Node.js |
+
+Without a JIT, the compiled example needs 25 times less processor time on a Mac and 46 times less on that tablet. With a JIT there is no difference worth the trouble. [Figures and limits](docs/compile.md#what-we-measured)
 
 ## What we measured
 
@@ -222,7 +240,7 @@ The separate [application case study](docs/case-study.md) follows image decoding
 
 ## Limits that change a design
 
-* **iOS** uses a reduced, JIT-less V8 build. The native WebAssembly probe fails by design. Audit packages that select a WebAssembly backend at import time.
+* **iOS** uses a reduced, JIT-less V8 build. Numeric JavaScript is slow there. [Compile it ahead of time](docs/compile.md) or move it into an add-on. The native WebAssembly probe fails by design. Audit packages that select a WebAssembly backend at import time.
 * **Android and macOS** passed the small WebAssembly validation probe. This alone gives no compatibility guarantee for a particular engine, npm module or native binary.
 * **Browser** code has no Node runtime or native add-on. Keep the shared module graph free of unconditional `node:` imports.
 * **Distribution** requires your own signing, policy review and dependency inventory. Read [the provenance notes](NOTICE.md) before shipping a derivative.

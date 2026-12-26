@@ -1,0 +1,12 @@
+{
+  "recorded": "2026-12-26",
+  "processor": "Apple M2 Pro",
+  "logicalCpus": 10,
+  "memoryGiB": 32,
+  "system": "darwin 25.3.0 arm64",
+  "node": "v26.15.1",
+  "scriptc": "0.6.0",
+  "clang": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "loadBefore": 9.75341796875,
+  "loadAfter": 6.83837890625
+}

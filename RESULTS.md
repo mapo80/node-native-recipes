@@ -174,6 +174,28 @@ Three observations from the same application, useful for anyone who embeds a Web
 | **A shader that reads several storage buffers can hang an old driver.** Turning off the added bounds checks stopped the hang. That switch also changes checks in the driver, so the exact cause is open. Passing the data as vertex attributes and textures solved it without removing any check. | Phone with an Adreno 540 and a driver from 2019: GPU hangs in 20 of 22 launches before, none in 28 after. |
 | **An emulator says nothing about a phone's GPU.** The same build ran a whole session at 60 frames per second in the Android emulator on a Mac. | About 3 to 5 frames per second on the 2017 phone before these changes. |
 
+## 6. TypeScript compiled ahead of time
+
+[The recipe](docs/compile.md) runs one TypeScript synthesizer in three ways: Node.js with its JIT, Node.js with `--jitless`, and a native library made from the same file. The first two execute the same stripped JavaScript.
+
+1. Play the same generated input for 20 s of sound, once to warm up and once for the figure, in a fresh process.
+2. Alternate the ways as A B C C B A: four times on the Mac, twice on the fast cores of an Android tablet. On its slow cores Node.js without a JIT was left out, because one run takes over two minutes.
+3. Record processor time of the process in Node.js and of the calling thread in the C host.
+4. Compare all 1,920,000 samples byte for byte in [a separate test](test/compile.test.mjs).
+
+| Where | Node.js without a JIT | Node.js with a JIT | Compiled | Runs of each |
+|---|---:|---:|---:|---:|
+| Apple M2 Pro | 159.4 (158.2 to 165.8) | 6.2 (6.1 to 6.7) | 6.4 (6.3 to 6.5) | 8 |
+| Android tablet, fast cores | 989.8 (987.8 to 991.1) | 23.1 (23.1 to 23.1) | 21.6 (21.6 to 21.6) | 4 |
+| Android tablet, slow cores | not run | 55.2 (54.8 to 55.5) | 54.3 (54.2 to 54.3) | 2 and 3 |
+
+| Check | What was verified | What remains |
+|---|---|---|
+| [Same samples](test/compile.test.mjs) | Compiled, with a JIT and without one on macOS arm64 | More inputs |
+| [iOS Simulator](test/compile-simulator.sh) | Same bytes as Node.js on the Mac, iPhone 17 Simulator with iOS 26.2 | Speed and sound on a physical iPhone |
+| Android tablet | Same bytes as Node.js on the Mac, Android 10, from the adb shell | Inside an app, with an audio device |
+| iOS device | Links for arm64, iOS 16.4 | Everything else |
+
 ## Release questions
 
 Can the app survive interruption and process death? Does it run on the oldest supported OS? Are release signing, native dependencies, notices and store requirements satisfied? Are there measurements from real devices under the intended load? These questions still require product-specific evidence. See [mobile deployment](docs/mobile.md) and [maintenance](docs/node.md#upgrading-the-runtime).

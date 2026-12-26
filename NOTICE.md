@@ -22,6 +22,10 @@ Compiled libraries can contain compiler runtime code. The Linux and mingw-w64 bu
 
 The Linux container uses the [official Node.js image](https://github.com/nodejs/docker-node) and Debian packages. The emulated x64 check downloads the official Node.js archive and QEMU into a temporary container. None of them is included in this repository.
 
+## Compiled TypeScript
+
+The synthesizer in `example/compile`, its host, build files and tests are original work under the Apache License 2.0. npm downloads the [scriptc](https://github.com/vercel-labs/scriptc) compiler and its runtime packs, version 0.6.0, under the [Apache License 2.0](https://github.com/vercel-labs/scriptc/blob/main/LICENSE). They are not part of this repository. Each compiled library contains parts of that runtime, which itself includes third-party code. The license texts are in `artifacts/licenses` of each installed `@scriptc/runtime-*` package. Keep those that apply with a program you distribute. The Android target uses [zig](https://github.com/ziglang/zig/blob/master/LICENSE), which is MIT licensed.
+
 ## Mobile patches
 
 The iOS series is adapted from [fogtape/nodejs-mobile, revision fd52c3a94792bb83846ad1d89587a9dd8199d09f](https://github.com/fogtape/nodejs-mobile/tree/fd52c3a94792bb83846ad1d89587a9dd8199d09f/patches), branch recipe-v26 for Node 26.12.1. The files retain their author credits and MIT notice references. They select the iOS changes for this Node release. See the [upstream license](https://github.com/fogtape/nodejs-mobile/blob/fd52c3a94792bb83846ad1d89587a9dd8199d09f/LICENSE) and the Node.js license above.

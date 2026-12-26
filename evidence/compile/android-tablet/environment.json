@@ -1,0 +1,11 @@
+{
+  "recorded": "2026-12-26",
+  "device": "Android tablet, HiSilicon Kirin 710, Android 10",
+  "runtime": "Node.js 26.15.1 built by this repository, run from the adb shell without an app",
+  "scriptc": "0.6.0",
+  "ndk": "29.0.14206865",
+  "zig": "0.16.0",
+  "batteryBefore": 31,
+  "batteryAfter": 31,
+  "note": "Pinned to one group of cores with taskset. The first slow series was stopped because one run without a JIT takes over two minutes there. It was repeated without that way."
+}

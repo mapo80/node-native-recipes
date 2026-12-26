@@ -1,0 +1,20 @@
+{
+  "profile_format": 1,
+  "name": "synth",
+  "entry": "library.ts",
+  "emission": "llvm",
+  "abi": {
+    "prefix": "synth_",
+    "init_symbol": "synth_init",
+    "sink_register_symbol": "synth_sink",
+    "collect_symbol": "synth_collect",
+    "result_reset_symbol": null
+  },
+  "exports": [
+    { "export": "make", "symbol": "synth_make", "params": ["f64", "f64"], "returns": "void" },
+    { "export": "inbox", "symbol": "synth_inbox", "params": [], "returns": "bytes" },
+    { "export": "block", "symbol": "synth_block", "params": [], "returns": "bytes" },
+    { "export": "command", "symbol": "synth_command", "params": ["f64"], "returns": "void" },
+    { "export": "render", "symbol": "synth_render", "params": [], "returns": "void" }
+  ]
+}

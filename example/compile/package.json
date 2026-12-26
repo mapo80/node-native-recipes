@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Pins the compiler of this example. Nothing here is needed at run time.",
+  "devDependencies": {
+    "@scriptc/runtime-android-arm64": "0.6.0",
+    "@scriptc/runtime-ios-arm64": "0.6.0",
+    "@scriptc/runtime-ios-simulator-arm64": "0.6.0",
+    "@types/node": "26.6.12",
+    "scriptc": "0.6.0"
+  }
+}
