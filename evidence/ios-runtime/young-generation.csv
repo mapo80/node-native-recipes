@@ -1,0 +1,4 @@
+order,semi_space_setting,new_space_bytes,seconds,frames_per_second,main_thread_ms_per_second,collections,collection_ms_per_second,start_ms,peak_memory_mb
+0,default in lite mode,2097152,40,27.8,824,5799,38.7,14821,277
+1,16 MiB,33554432,40,28.0,715,400,7.0,10438,369
+2,default in lite mode,2097152,40,27.2,809,5739,38.2,15565,279

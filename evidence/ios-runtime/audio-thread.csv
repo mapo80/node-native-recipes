@@ -1,0 +1,3 @@
+audio,frames_per_second,main_thread_ms_per_second,main_thread_samples,main_thread_samples_on_fast_core,audio_worker_ms_per_second,layout_worker_ms_per_second,start_ms
+JavaScript synthesizer in a worker with real-time priority,13.0,975,401,198,984,288,19658
+no synthesizer,24.1,695,530,527,0,155,13967

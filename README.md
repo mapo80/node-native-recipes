@@ -10,6 +10,7 @@
 | [Runnable example](example/shared/worker.mjs) | A browser page, a macOS process, an Android Activity and an iOS app running the same worker. Native hosts also run a small C extension. |
 | [Cross-platform image add-on](docs/image.md) | One C++17 source with a Node-API binding, a JavaScript version with identical output, and builds for macOS, Windows, Linux, Android and iOS |
 | [TypeScript compiled ahead of time](docs/compile.md) | One TypeScript synthesizer that runs in Node.js and, as a native library without a JIT, on macOS, in the iOS Simulator and on an Android tablet. Linked for iOS devices |
+| [iOS runtime settings](docs/ios-runtime.md) | Two settings that mattered on a physical iPhone: V8's young generation in lite mode and the priority of a busy audio worker |
 | [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
 | [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and image code are not part of this repository. The image add-on here was written separately. |
 
@@ -240,7 +241,7 @@ The separate [application case study](docs/case-study.md) follows image decoding
 
 ## Limits that change a design
 
-* **iOS** uses a reduced, JIT-less V8 build. Numeric JavaScript is slow there. [Compile it ahead of time](docs/compile.md) or move it into an add-on. The native WebAssembly probe fails by design. Audit packages that select a WebAssembly backend at import time.
+* **iOS** uses a reduced, JIT-less V8 build. Numeric JavaScript is slow there. [Compile it ahead of time](docs/compile.md) or move it into an add-on. Lite mode also shrinks V8's young generation to 1 MiB. [Set it back](docs/ios-runtime.md#give-v8-a-normal-young-generation). The native WebAssembly probe fails by design. Audit packages that select a WebAssembly backend at import time.
 * **Android and macOS** passed the small WebAssembly validation probe. This alone gives no compatibility guarantee for a particular engine, npm module or native binary.
 * **Browser** code has no Node runtime or native add-on. Keep the shared module graph free of unconditional `node:` imports.
 * **Distribution** requires your own signing, policy review and dependency inventory. Read [the provenance notes](NOTICE.md) before shipping a derivative.
