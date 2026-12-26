@@ -1,0 +1,11 @@
+# Common ./configure switches. The build reads the first word of each option line.
+--with-intl=small-icu            limit ICU data
+--with-icu-locales=root,en,it    select root, English and Italian
+--without-inspector              omit the inspector
+--without-npm                    install packages at development time
+--without-amaro                  precompile TypeScript
+--without-sqlite                 leave data storage to the host
+--without-ffi                    use Node-API for the sample extension
+--without-lief                   omit LIEF support
+--v8-disable-temporal-support    omit Temporal support
+--v8-disable-object-print        omit V8 object printing

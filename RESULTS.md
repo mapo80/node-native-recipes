@@ -1,0 +1,85 @@
+# Performance and verification report
+
+**Recorded 26 December 2026** · [Measured tables and charts](docs/performance.md) · [Graphics case study](docs/case-study.md) · [Build recipes](README.md)
+
+## What the results answer
+
+Can one worker run the same deterministic computation across native and web hosts? How much does a batched C loop cost compared with the JavaScript implementation in the same process? Which build and packaging checks have been exercised? The evidence below addresses these questions separately.
+
+## Test environment
+
+| Execution target | Environment | Worker and counter | Native WebAssembly probe |
+|---|---|---|---|
+| Desktop | macOS 26.3 arm64, Apple M2 Pro, 32 GiB | Node.js 26.15.1 and Node-API 8 | Validated empty module |
+| Browser | Chromium 160.0.8195.19 on macOS | Module worker, JavaScript only | Outside test |
+| Browser | Firefox 162.0 on macOS | Module worker, JavaScript only | Outside test |
+| Browser | WebKit 27.2 on macOS | Module worker, JavaScript only | Outside test |
+| Android | API 35, Android 15, Google APIs arm64-v8a emulator, 2 virtual cores, 2 GiB | Debug APK, JNI, Node.js 26.15.1 and Node-API 8 | Validated empty module |
+| iOS | Xcode 26.2, iPhone 17 Simulator, iOS 26.2 arm64 | UIKit, Node.js 26.15.1 and Node-API 8 | Absent in this build |
+| iPhoneOS | arm64, deployment target 16.4 | Linked app and two frameworks | No runtime test |
+
+The sample was compiled against existing builds of the pinned runtime. The platform build scripts are supplied for inspection and reconstruction. A complete clean compilation of each Node runtime with the extracted scripts remains unverified. The live consumer checks use actual app processes and browser workers. Physical hardware measurements are pending.
+
+### Runtime file sizes
+
+These are the uncompressed files actually used by the examples before packaging. The rows exclude app code, add-ons, signing overhead, other frameworks and assets. Download size, installed footprint and memory usage require separate measurements.
+
+| Target | File under `out/` | Bytes | MiB |
+|---|---|---:|---:|
+| Desktop | `mac/node` | 94,909,704 | 90.51 |
+| Android | `android/libnode.so` | 79,154,728 | 75.49 |
+| Android | `android/libc++_shared.so` | 9,290,184 | 8.86 |
+| iOS Simulator | `ios-simulator/NodeMobile.framework/NodeMobile` | 35,855,024 | 34.19 |
+| iOS device | `ios/NodeMobile.framework/NodeMobile` | 35,707,376 | 34.05 |
+
+To remeasure a runtime, run `wc -c < out/mac/node` or substitute the path in the table. Divide bytes by 1,048,576 to get MiB.
+
+## 1. Correctness before timing
+
+[The fixture](example/shared/measure.mjs) generates a fixed distribution and uses nearest-rank percentiles. All six executing environments returned these values. They are **synthetic input statistics**, independent of how fast the host runs.
+
+| Elements | p50 of fixture | p95 of fixture | p99 of fixture | Values strictly over 20 |
+|---:|---:|---:|---:|---:|
+| 600 | 16 | 26 | 53 | 44 |
+
+The native checks load a C extension in the main environment and in the worker. They verify the type, empty input, an offset view, the threshold of 20 and the worker's response. A tiny WebAssembly probe uses `WebAssembly.validate` with the header of an empty module. This cannot establish that an arbitrary application module instantiates or executes.
+
+## 2. Live worker performance
+
+**[Open the complete measured tables, three Mermaid charts and raw data](docs/performance.md).** Each process times [the same operation](example/shared/benchmark.mjs) within a worker. For a second workload see [the application case study](docs/case-study.md), including slower tails and an inconclusive thread-count experiment.
+
+1. Fill a 131,072-element `Uint16Array` view starting two bytes into a buffer. Each batch calls a counter 32 times, for 4,194,304 elements visited. Change the first value between 20 and 21 and check every answer.
+2. Run four warm-up rounds. Keep the next 32 rounds. Each native round includes both JS and C. Alternate their order to reduce ordering effects. Browsers run the JS variant.
+3. Record elapsed time in milliseconds with `performance.now()`. Include the loop, argument boundary, 32 calls and correctness checks. Exclude module loading, launch, worker startup, input construction, result messaging, disk I/O, rendering and signing.
+4. Sort a copy of the samples. For 32 values take the mean of observations 16 and 17 for the median and observation 31 for p95. Report the maximum. For each native round divide JS time by C time and take the median of those paired ratios.
+
+This series uses one run per environment under variable system load. Around the simulator measurement the host 1-minute load average reached about 87. The native and JS samples were paired inside the worker, but scheduling noise can affect the two differently. The samples share a worker and hardware. They are correlated. Browsers can reduce clock precision. The data do not measure app startup, energy, UI smoothness or the performance of a physical phone. Do not extrapolate these ratios to an entire application.
+
+## 3. Reproduce the analysis
+
+From the repository root, using the developer Node.js installation, run the following. They validate saved evidence and regenerate the measured report. Use Bash for brace expansion.
+
+```sh
+node test/check.mjs evidence/{mac,android,ios-simulator}/result.json evidence/browser/*.json
+node test/report.test.mjs
+node test/report.mjs | diff -u docs/performance.md -
+```
+
+For new timings, run all [four platform examples](README.md#pick-a-build) and use `node test/report.mjs .build`. Save new runs separately if you want to compare toolchains. The links printed by the generator point to the standard evidence locations. Replace the six files with a matched run before committing an updated report. A replay verifies consistency of captured data and cannot attest to the device that produced it.
+
+## 4. Packaging and failure cases
+
+| Check | What was verified | What remains |
+|---|---|---|
+| [Patch application](test/patches.sh) | 12 iOS and 2 Android patches on separate clean copies of touched Node files with zero fuzz | Clean build of each runtime and review at each upgrade |
+| [Cache](test/cache.sh) | No Git checkout needed, changed recipe, stale marker, missing or altered files, permission loss | External SDK and base image changes require a clean build |
+| [Host validation](test/check.mjs) | Reject wrong host, missing fields, synthetic-only reports and invalid timings | Independent device provenance |
+| [Worker tests](test/timing.mjs) | Worker replies, exact typed array offset and alternating threshold, wrong answer rejected | Real application input sizes |
+| [Binary layout](evidence/layout.txt) | Six Apple arm64 Mach-O checks with SDK platform and minimum OS 16.4, simulator signature, four APK libraries, APK signature and 16 KB ZIP alignment | Signed iPhone app and actual 16 KB Android device |
+| [Statistical tests](test/report.test.mjs) | Even and odd median, nearest rank p95, pairing, missing and invalid observations | Replication over sessions, hardware and thermal states |
+
+Two regression cases are especially easy to miss. A report copied from a Mac once passed in an Android folder. A cached executable with the correct digest lost its execution bit and was still accepted. Both cases now have explicit negative tests. The ELF checker also reads the complete header before matching the machine type, avoiding a false failure from a closed output pipe.
+
+## Release questions
+
+Can the app survive interruption and process death? Does it run on the oldest supported OS? Are release signing, native dependencies, notices and store requirements satisfied? Are there measurements from real devices under the intended load? These questions still require product-specific evidence. See [mobile deployment](docs/mobile.md) and [maintenance](docs/node.md#upgrading-the-runtime).

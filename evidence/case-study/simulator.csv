@@ -1,0 +1,9 @@
+series,trial,implementation,start_load_1m,end_load_1m,grid_ms,window_s,frames,p95_frame_ms,p99_frame_ms,max_frame_ms,over_20_ms,over_50_ms,peak_reported_mb
+HUD,1,JavaScript,25.85,45.70,17123,8,514,19.63,24.61,26.26,21,0,419
+HUD,2,native,45.70,49.43,16254,8,513,18.78,22.2,26,14,0,441
+HUD,3,native,49.43,47.44,16118,8,514,19.36,25.08,26.24,19,0,421
+HUD,4,JavaScript,47.44,39.11,17640,8,513,17.88,24.47,25.14,15,0,436
+compiler,1,2 threads,21.89,25.31,12393,8,514,19.36,24.68,26.12,16,0,424
+compiler,2,4 threads,25.31,26.28,15265,8,514,18.61,24.72,26.16,15,0,417
+compiler,3,4 threads,26.28,32.17,15677,8,514,19.06,24.51,31.6,13,0,457
+compiler,4,2 threads,32.17,41.76,21190,8,513,18.35,24.21,27.87,10,0,379

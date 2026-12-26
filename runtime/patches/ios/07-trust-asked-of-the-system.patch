@@ -1,0 +1,52 @@
+The Mac's lists of trusted certificates are not in iOS: the system is asked about each.
+
+From github.com/fogtape/nodejs-mobile, branch recipe-v26 at fd52c3a947 (for Node 26.12.1), patches/src-crypto-mobile-adjustment-in-crypto_context.cc.patch, without what is Android's.
+Under Node's licence, MIT; by Gregor MacLennan, Julia Samól.
+
+--- a/src/crypto/crypto_context.cc
++++ b/src/crypto/crypto_context.cc
+@@ -336,6 +336,9 @@
+ #ifdef __APPLE__
+ TrustStatus IsTrustDictionaryTrustedForPolicy(CFDictionaryRef trust_dict,
+                                               bool is_self_issued) {
++
++  // nodejs-mobile patch: the APIs used here are macOS-only
++#if TARGET_OS_OSX
+   // Trust settings may be scoped to a single application
+   // skip as this is not supported
+   if (CFDictionaryContainsKey(trust_dict, kSecTrustSettingsApplication)) {
+@@ -427,6 +430,10 @@
+   return (trust_settings_result == kSecTrustSettingsResultTrustAsRoot)
+              ? TrustStatus::TRUSTED
+              : TrustStatus::UNSPECIFIED;
++#else
++  // nodejs-mobile: iOS has no macOS user/admin trust-settings APIs.
++  return TrustStatus::UNSPECIFIED;
++#endif  // TARGET_OS_OSX
+ }
+ 
+ TrustStatus IsTrustSettingsTrustedForPolicy(CFArrayRef trust_settings,
+@@ -498,6 +505,8 @@
+   bool trust_evaluated = false;
+   bool is_self_issued = isSelfIssued(cert);
+ 
++  // nodejs-mobile patch: the APIs used here are macOS-only
++#if TARGET_OS_OSX
+   // Evaluate user trust domain, then admin. User settings can override
+   // admin (and both override the system domain, but we don't check that).
+   for (const auto& trust_domain :
+@@ -536,6 +545,14 @@
+       CFRelease(trust_settings);
+     }
+   }
++#else
++  if (!trust_evaluated) {
++    bool result = IsCertificateTrustValid(ref);
++    if (result) {
++      return true;
++    }
++  }
++#endif
+   return false;
+ }
+ 

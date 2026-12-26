@@ -1,0 +1,145 @@
+environment,process,implementation,iteration,decode_ms,resize_ms,mask_ms,wall_ms,cpu_ms
+macOS,1,Wasm + JS,0,42.36,63.18,13.22,118.76,133.751
+macOS,1,Wasm + JS,1,34.76,54.64,7.13,96.52,80.154
+macOS,1,Wasm + JS,2,78.46,52.63,9.32,140.42,77.549
+macOS,1,Wasm + JS,3,26.49,119.79,4.67,150.95,63.365
+macOS,1,Wasm + JS,4,42.28,106.73,5.64,154.65,59.646
+macOS,1,Wasm + JS,5,21.82,49.64,3,74.46,79.44
+macOS,1,Wasm + JS,6,26.58,41.08,4.07,71.73,56.652
+macOS,1,Wasm + JS,7,19.95,45.01,6.22,71.19,62.568
+macOS,1,Wasm + JS,8,28.67,53.86,3.84,86.36,67.046
+macOS,2,native,0,8.45,9.06,1.28,18.79,17.875
+macOS,2,native,1,7.87,9.92,2.33,20.11,18.074
+macOS,2,native,2,9.42,12.21,1.06,22.69,21.704
+macOS,2,native,3,7.3,11.18,1.57,20.05,19.054
+macOS,2,native,4,10.86,13.69,1.05,25.6,20.725
+macOS,2,native,5,10.62,10.93,1.31,22.86,20.121
+macOS,2,native,6,8.56,17.36,2.39,28.3,23.084
+macOS,2,native,7,10.65,15.08,2.73,28.46,29.374
+macOS,2,native,8,8.9,15,1.08,24.98,22.122
+macOS,3,native,0,7,12.94,1.41,21.35,19.463
+macOS,3,native,1,9.18,14.17,1.02,24.38,20.857
+macOS,3,native,2,9.74,16.99,1.19,27.92,23.357
+macOS,3,native,3,6.98,15.07,0.99,23.03,17.504
+macOS,3,native,4,13.53,17.97,0.99,32.48,23.05
+macOS,3,native,5,13.1,20.64,1.01,34.75,22.964
+macOS,3,native,6,10.05,9.13,2.32,21.5,19.487
+macOS,3,native,7,12.45,17.68,2.58,32.72,33.665
+macOS,3,native,8,6.98,10.9,0.98,18.86,18.569
+macOS,4,Wasm + JS,0,29.7,51.89,22.94,104.53,123.305
+macOS,4,Wasm + JS,1,19.11,44.24,6.89,70.24,63.121
+macOS,4,Wasm + JS,2,31.78,44.56,5.14,81.48,73.651
+macOS,4,Wasm + JS,3,21.36,24.91,2.42,48.69,47.865
+macOS,4,Wasm + JS,4,16.01,54.36,6.76,77.14,76.639
+macOS,4,Wasm + JS,5,14.36,37.37,2.48,54.21,57.175
+macOS,4,Wasm + JS,6,22.24,83.83,2.27,108.34,45.826
+macOS,4,Wasm + JS,7,17.86,50.22,2.4,70.48,49.89
+macOS,4,Wasm + JS,8,13.39,33.09,3.66,50.15,44.489
+macOS,5,native,0,14.69,15.76,1.38,31.83,23.143
+macOS,5,native,1,7.02,23.64,1.08,31.74,20.471
+macOS,5,native,2,7.19,13.77,1.68,22.64,19.53
+macOS,5,native,3,7.11,11.24,1.01,19.36,17.885
+macOS,5,native,4,7.33,17.74,1.11,26.17,19.992
+macOS,5,native,5,18.49,25.34,0.98,44.82,25.866
+macOS,5,native,6,6.99,9.05,6.86,22.91,17.136
+macOS,5,native,7,8.29,12.81,1.93,23.04,25.26
+macOS,5,native,8,6.43,18.08,3.73,28.24,16.858
+macOS,6,Wasm + JS,0,23.62,84.44,7.36,115.41,122.039
+macOS,6,Wasm + JS,1,16.52,55.45,5.67,77.64,67.258
+macOS,6,Wasm + JS,2,23.74,52.02,3.03,78.79,73.735
+macOS,6,Wasm + JS,3,20.11,40.99,6.26,67.36,52.301
+macOS,6,Wasm + JS,4,13.64,50.04,2.3,65.98,62.469
+macOS,6,Wasm + JS,5,19.23,34.18,2.47,55.88,67.615
+macOS,6,Wasm + JS,6,13.97,35.16,5.52,54.65,53.235
+macOS,6,Wasm + JS,7,16.99,39.34,5.07,61.4,55.504
+macOS,6,Wasm + JS,8,14.66,34.08,2.38,51.12,56.954
+macOS,7,Wasm + JS,0,773.61,45.01,13.38,832,128.581
+macOS,7,Wasm + JS,1,17.63,40.34,7.4,65.37,68.364
+macOS,7,Wasm + JS,2,19.48,28.7,4.45,52.63,58.87
+macOS,7,Wasm + JS,3,20.37,29.82,2.81,53,51.551
+macOS,7,Wasm + JS,4,18.89,47.7,3.25,69.84,79.545
+macOS,7,Wasm + JS,5,16.57,45.5,3.23,65.3,69.383
+macOS,7,Wasm + JS,6,18.38,27.29,2.24,47.9,45.967
+macOS,7,Wasm + JS,7,18.71,25.74,4.62,49.07,54.663
+macOS,7,Wasm + JS,8,15.22,28.84,3,47.07,47.442
+macOS,8,native,0,8.55,13.4,1.37,23.33,21.353
+macOS,8,native,1,8.53,9.71,1.02,19.26,18.768
+macOS,8,native,2,8.72,9.97,1.1,19.8,18.929
+macOS,8,native,3,7.2,10.56,1.4,19.17,18.661
+macOS,8,native,4,8.33,9.39,0.99,18.71,18.091
+macOS,8,native,5,7.6,9.01,1.04,17.65,17.301
+macOS,8,native,6,8.3,9.55,1.39,19.24,18.548
+macOS,8,native,7,6.98,9.29,2.66,18.93,26.061
+macOS,8,native,8,8.43,12.68,1.2,22.31,19.789
+Android emulator,1,Wasm + JS,0,74.36,62.86,13.65,150.87,167.217
+Android emulator,1,Wasm + JS,1,29.39,66.01,12.88,108.28,80.74
+Android emulator,1,Wasm + JS,2,38.55,64.02,13.59,116.16,98.971
+Android emulator,1,Wasm + JS,3,34.99,65.02,4.48,104.49,85.844
+Android emulator,1,Wasm + JS,4,27.67,118.01,20.22,165.91,106.218
+Android emulator,1,Wasm + JS,5,20.58,54.37,3.52,78.47,60.278
+Android emulator,1,Wasm + JS,6,33.81,88.26,14.55,136.62,84.877
+Android emulator,1,Wasm + JS,7,124.9,274.61,20.42,419.93,152.937
+Android emulator,1,Wasm + JS,8,52.94,182.9,24.98,260.82,177.115
+Android emulator,2,native,0,29.54,34.62,5.08,69.24,33.018
+Android emulator,2,native,1,41.93,35.94,8.71,86.59,41.098
+Android emulator,2,native,2,36.07,47.14,3.51,86.72,34.168
+Android emulator,2,native,3,27.66,35.88,7.97,71.51,37.1
+Android emulator,2,native,4,18.34,15.84,2.62,36.79,28.485
+Android emulator,2,native,5,22.19,25.12,6.54,53.85,33.666
+Android emulator,2,native,6,28.91,32.06,5.16,66.14,36.565
+Android emulator,2,native,7,28.96,39.19,20.47,88.62,48.323
+Android emulator,2,native,8,10.44,28.21,2.49,41.14,33.576
+Android emulator,3,native,0,34.19,37.4,2.8,74.4,52.473
+Android emulator,3,native,1,24,24.54,5,53.54,29.986
+Android emulator,3,native,2,38.71,33.07,3.56,75.34,43.202
+Android emulator,3,native,3,89.41,38.6,12.65,140.66,49.387
+Android emulator,3,native,4,246.57,52.51,11.65,310.73,52.5
+Android emulator,3,native,5,37.04,29,3.15,69.2,48.144
+Android emulator,3,native,6,25.64,29.74,3.74,59.12,45.994
+Android emulator,3,native,7,17,23,9.57,49.57,41.261
+Android emulator,3,native,8,12.96,16.68,2.43,32.08,30.888
+Android emulator,4,Wasm + JS,0,79.66,55.82,13.53,149.01,172.123
+Android emulator,4,Wasm + JS,1,19.83,35.96,6.87,62.66,60.586
+Android emulator,4,Wasm + JS,2,18.58,35.57,5.63,59.78,66.481
+Android emulator,4,Wasm + JS,3,19.12,37.27,4.08,60.47,68.822
+Android emulator,4,Wasm + JS,4,17.72,32.85,3.2,53.77,57.279
+Android emulator,4,Wasm + JS,5,17.29,42.61,3.73,63.64,71.947
+Android emulator,4,Wasm + JS,6,17.15,34.72,3.62,55.49,60.009
+Android emulator,4,Wasm + JS,7,17.47,33.67,4.58,55.72,57.502
+Android emulator,4,Wasm + JS,8,58.16,93.38,14.14,165.68,96.923
+Android emulator,5,native,0,56.39,33.82,3.82,94.02,37.195
+Android emulator,5,native,1,17.44,20.37,7.05,44.86,33.674
+Android emulator,5,native,2,23.94,15.35,2.9,42.2,32.145
+Android emulator,5,native,3,12.04,32.1,4.2,48.33,32.372
+Android emulator,5,native,4,17.83,17.22,2.06,37.11,30.163
+Android emulator,5,native,5,13.12,12.71,2.83,28.66,24.389
+Android emulator,5,native,6,11.6,24.45,7.69,43.74,28.712
+Android emulator,5,native,7,21.03,34.9,7.08,63.01,26.396
+Android emulator,5,native,8,30.95,51.43,5.16,87.54,36.945
+Android emulator,6,Wasm + JS,0,52.87,105.31,13.93,172.11,151.651
+Android emulator,6,Wasm + JS,1,79.47,93.81,6.87,180.15,91.029
+Android emulator,6,Wasm + JS,2,37.61,77.08,10.4,125.1,117.381
+Android emulator,6,Wasm + JS,3,23.68,51.48,5.93,81.09,81.205
+Android emulator,6,Wasm + JS,4,23.35,38.73,4,66.08,65.548
+Android emulator,6,Wasm + JS,5,17.43,62.4,3.64,83.47,87.927
+Android emulator,6,Wasm + JS,6,17.05,41.02,3.99,62.06,69.391
+Android emulator,6,Wasm + JS,7,16.67,32.61,3.5,52.78,54.556
+Android emulator,6,Wasm + JS,8,18.06,34.04,6.95,59.05,68.148
+Android emulator,7,Wasm + JS,0,292.47,475.87,69.76,838.1,335.965
+Android emulator,7,Wasm + JS,1,83.89,182.05,40.23,306.17,121.827
+Android emulator,7,Wasm + JS,2,113.98,258.22,36.5,408.7,180.697
+Android emulator,7,Wasm + JS,3,115.6,180.5,7.53,303.62,128.122
+Android emulator,7,Wasm + JS,4,96.13,78.48,17.79,192.4,98.66
+Android emulator,7,Wasm + JS,5,51.7,134.47,3.79,189.95,123.523
+Android emulator,7,Wasm + JS,6,42.66,91.72,16.63,151.01,116.267
+Android emulator,7,Wasm + JS,7,31.84,97.29,23.77,152.91,90.54
+Android emulator,7,Wasm + JS,8,52.56,95.88,16.68,165.12,108.103
+Android emulator,8,native,0,53.66,29,3.59,86.25,35.95
+Android emulator,8,native,1,34.77,42.43,4.12,81.33,35.66
+Android emulator,8,native,2,31.8,34.85,4.97,71.62,27.598
+Android emulator,8,native,3,26.33,21.75,7.67,55.76,32.575
+Android emulator,8,native,4,31.09,21.17,3.6,55.86,32.722
+Android emulator,8,native,5,19.1,21.34,2.76,43.2,27.319
+Android emulator,8,native,6,22.6,23.76,5.41,51.76,29.295
+Android emulator,8,native,7,27.86,33.65,18,79.51,38.953
+Android emulator,8,native,8,24.35,32.43,4.32,61.09,25.878

@@ -1,0 +1,29 @@
+configure is told of iOS and of the Mac's own iPhone (--ios-simulator).
+
+From github.com/fogtape/nodejs-mobile, branch recipe-v26 at fd52c3a947 (for Node 26.12.1), patches/build-Android-iOS-dest-os-and-toolchain-configure.py.patch, without what is Android's.
+Under Node's licence, MIT; by Gregor MacLennan, Jaime Bernardo, Andre Staltz, Julia Samól, Vincent Breitmoser.
+
+--- a/configure.py
++++ b/configure.py
+@@ -1302,6 +1302,11 @@
+     action='store_true',
+     dest='compile_commands_json',
+     default=None,
++    help=argparse.SUPPRESS)
++
++parser.add_argument('--ios-simulator',
++    action='store_true',
++    dest='ios_simulator',
+     help=argparse.SUPPRESS)
+ 
+ parser.add_argument('--clang-cl',
+@@ -1950,6 +1955,9 @@
+     SearchFiles('test/cctest', 'h')
+ 
+ def configure_node(o):
++  if options.dest_os == 'ios':
++    o['variables']['OS'] = 'ios'
++    o['variables']['iossim'] = b(options.ios_simulator)
+   if options.dest_os == 'android':
+     o['variables']['OS'] = 'android'
+   o['variables']['node_enable_experimentals'] = b(options.enable_all_experimentals)

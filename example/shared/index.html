@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame sample · Browser worker</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#0d1d25;color:#eff8f9}
+body{max-width:42rem;margin:auto;padding:clamp(2rem,10vw,8rem) 1.5rem}
+small{font:600 0.78rem monospace;color:#85ecce;letter-spacing:.1em}
+h1{font-size:clamp(2.2rem,6vw,4.5rem);line-height:1;margin:.6em 0}
+p{color:#bad2dc;max-width:45ch}dl{margin-top:3rem}div{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid #33515b;padding:1rem 0}dd{font:600 1.6rem monospace;margin:0}output{color:#85ecce}
+</style>
+<main>
+<small>BROWSER WORKER / FIXTURE 01</small>
+<h1>Frame intervals</h1>
+<p>600 synthetic samples. Compare the same calculation across hosts. These values do not measure device performance.</p>
+<dl></dl>
+<output>Starting worker…</output>
+</main>
+<script type="module">
+const out = document.querySelector('output');
+const w = new Worker('./worker.mjs', { type: 'module' });
+w.onmessage = ({ data }) => {
+  const labels = [['Median', 'p50'],['95th percentile','p95'],['99th percentile','p99'],['Frames over 20 ms','over20']];
+  for (const [label,key] of labels) {
+    const row = document.createElement('div'), term=document.createElement('dt'), value=document.createElement('dd');
+    term.textContent=label; value.textContent=data.measurement[key]+(key==='over20'?'':' ms');
+    row.append(term,value); document.querySelector('dl').append(row);
+  }
+  const times = [...data.benchmark.js].sort((a,b) => a - b);
+  const mid = (times[times.length / 2 - 1] + times[times.length / 2]) / 2;
+  out.textContent='Worker complete · measured median ' + mid.toFixed(2) + ' ms per batch of 32 scans';
+  out.dataset.result = JSON.stringify({ platform:'browser', ...data });
+  w.terminate();
+};
+w.onerror = () => { out.textContent='Worker failed. Serve this folder over HTTP.'; };
+</script>
+</html>

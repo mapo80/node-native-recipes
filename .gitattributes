@@ -1,0 +1,2 @@
+runtime/patches/**/*.patch -whitespace
+notices/Node-LICENSE.txt -whitespace

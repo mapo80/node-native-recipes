@@ -1,0 +1,11 @@
+PASS ios Worker arm64 IOS 16.4
+PASS ios Frameworks/Counter.framework/Counter arm64 IOS 16.4
+PASS ios Frameworks/NodeMobile.framework/NodeMobile arm64 IOS 16.4
+PASS ios-simulator Worker arm64 IOSSIMULATOR 16.4
+PASS ios-simulator Frameworks/Counter.framework/Counter arm64 IOSSIMULATOR 16.4
+PASS ios-simulator Frameworks/NodeMobile.framework/NodeMobile arm64 IOSSIMULATOR 16.4
+PASS android libc++_shared.so arm64 LOAD 0x4000
+PASS android libhost.so arm64 LOAD 0x4000
+PASS android libcounter.so arm64 LOAD 0x4000
+PASS android libnode.so arm64 LOAD 0x4000
+PASS APK signature and 16 KB zip alignment
