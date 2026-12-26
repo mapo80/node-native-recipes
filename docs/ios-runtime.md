@@ -33,7 +33,9 @@ In an embedded host, put the same words before the script in the arguments of `n
 | 2 | 16 MiB per half | 32 MiB | 400 | 7.0 ms/s | 715 ms/s | 10.4 s | 369 MB |
 | 3 | Default in lite mode | 2 MiB | 5,739 | 38.2 ms/s | 809 ms/s | 15.6 s | 279 MB |
 
-[Raw values](../evidence/ios-runtime/young-generation.csv). One session per row. In row 2 a background worker also ran at a higher priority class, so a small part of the difference may come from that.
+[Raw values](../evidence/ios-runtime/young-generation.csv). One session per row, on a phone at 41 °C.
+
+Read the table with care. The drop in collections is large and repeats. The rest of the gain has more than one possible cause: `--no-lite-mode` changes other defaults of V8 as well, and in row 2 a background worker ran at a higher priority class. Collection itself accounts for about a third of the time saved. Measure your own program with and without all three words.
 
 * **It costs memory.** Here about 90 MB at the peak. Try 4 and 8 MiB and keep the smallest that works for you.
 * **Check that it took effect.** `v8.getHeapSpaceStatistics()` reports the size of `new_space`.
