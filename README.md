@@ -2,14 +2,15 @@
 
 **Keep application logic in JavaScript and run expensive operations in a native library where measurements justify it.** This project shows how to embed a pinned Node.js runtime on mobile, ship a desktop process, and share a worker with a browser.
 
-[Quick start](#start-in-a-minute) · [Architecture](#architecture) · [Build commands](#pick-a-build) · [Performance](RESULTS.md) · [Graphics case study](#graphics-application) · [Licenses](NOTICE.md)
+[Quick start](#start-in-a-minute) · [Architecture](#architecture) · [Build commands](#pick-a-build) · [Image add-on](docs/image.md) · [Performance](RESULTS.md) · [Graphics case study](#graphics-application) · [Licenses](NOTICE.md)
 
 | What you can use | What you get |
 |---|---|
 | [Build recipes](build.sh) | Source verification, target patches, reduced Node.js 26.15.1 builds and cache checks |
 | [Runnable example](example/shared/worker.mjs) | A browser page, a macOS process, an Android Activity and an iOS app running the same worker. Native hosts also run a small C extension. |
+| [Cross-platform image add-on](docs/image.md) | One C++17 source with a Node-API binding, a JavaScript version with identical output, and builds for macOS, Windows, Linux, Android and iOS |
 | [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
-| [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and C++ image code stay outside this example. |
+| [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and image code are not part of this repository. The image add-on here was written separately. |
 
 ## Start in a minute
 
@@ -93,6 +94,23 @@ flowchart TD
 
 The mobile host uses the version-specific [Node C++ entry point](https://github.com/nodejs/node/blob/v26.15.1/src/node.h). The add-on uses [Node-API 8](https://nodejs.org/docs/v26.15.1/api/n-api.html), which provides ABI stability for that API. Compile separately for each OS, architecture and SDK. [Node build details](docs/node.md) describe the dependency and upgrade checks.
 
+### One native source for five systems
+
+The counter shows the smallest possible add-on. [The image add-on](docs/image.md) shows how to organize a larger one. A C++ core knows nothing about Node.js. A thin binding checks arguments and passes memory. One CMake file builds a separate binary for each system.
+
+```mermaid
+flowchart LR
+    JS["JavaScript caller · main thread or worker"] --> API["Node-API 8 binding"]
+    API --> Core["C++17 core"]
+    Core --> Mac["macOS · run"]
+    Core --> Linux["Linux · run in a container"]
+    Core --> Win["Windows · linked only"]
+    Core --> Android["Android · linked only"]
+    Core --> IOS["iOS · linked only"]
+```
+
+The guide explains [why each target needs its own binary](docs/image.md#why-one-source-and-one-binary-per-target), [thread and ownership rules](docs/image.md#threads-and-ownership) and [problems per system](docs/image.md#troubleshooting).
+
 ## Pick a build
 
 Commands below assume Bash on Apple silicon and the tools listed on each platform page. **Build one target at a time**. Run `./test/cache.sh` and `./test/patches.sh` before a long compile. The latter downloads and verifies the Node.js archive. A full compilation can take tens of minutes and many gigabytes.
@@ -105,7 +123,21 @@ Commands below assume Bash on Apple silicon and the tools listed on each platfor
 | [iOS Simulator arm64](docs/mobile.md#ios) | `./build.sh ios-simulator` | `./example/ios.sh ios-simulator && ./test/ios-simulator.sh` | iPhone 17 Simulator |
 | [iOS device arm64](docs/mobile.md#ios) | `./build.sh ios` | `./example/ios.sh ios` | Link and binary layout only |
 
-The sample was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows, Linux desktop and physical phones have no measured results here.
+The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows and physical phones have no measured results here.
+
+### Image add-on
+
+These builds need no Node.js runtime build. The [full matrix](docs/image.md#build-matrix) says what each status means.
+
+| Target | Command | Status |
+|---|---|---|
+| macOS arm64 | `./example/image/build.sh mac` | Built, loaded and run |
+| Linux arm64 | `./example/image/build.sh linux-container` | Built, loaded and run |
+| Linux x64 | `./example/image/build.sh linux-x64-cross` | Run under CPU emulation |
+| Windows x64, mingw-w64 | `./example/image/build.sh windows-mingw` | Linked only |
+| Windows x64, MSVC | [Recipe](docs/image.md#windows) | Not run |
+| Android arm64-v8a | `./example/image/build.sh android` | Linked only |
+| iOS device and Simulator | `./example/image/build.sh ios` or `ios-simulator` | Linked only |
 
 ## What we measured
 
@@ -171,7 +203,7 @@ These are medians of 32 warm iterations per implementation. The emulator ran on 
 
 ### Moving the library to desktop and Android
 
-The target design separates a C++17 core from the Node-API binding and platform packaging. A desktop `.node` module, Android shared object and iOS framework must each match their runtime. Windows and Linux require separate builds and tests. The browser continues to use web APIs.
+This application work is pending. [The results page](RESULTS.md#pending-application-comparisons) has a row for each comparison. The target design separates a C++17 core from the Node-API binding and platform packaging. A desktop `.node` module, Android shared object and iOS framework must each match their runtime. Windows and Linux require separate builds and tests. [The image add-on](docs/image.md) applies this structure to an independent example. The browser continues to use web APIs.
 
 Start with a packaged desktop baseline. Measure each candidate against the same application, settings and inputs in alternating order. Check raw pixels and deterministic state, then compare time to an interactive screen, frame intervals, CPU, peak memory and package size. Repeat on Android. Switch each validated operation at build time and remove the superseded production path. Keep historical measurements and tests. A missing required library must fail the build or launch. A fast isolated loop alone cannot decide the change.
 

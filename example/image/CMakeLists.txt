@@ -92,7 +92,7 @@ elseif(ANDROID)
   set_target_properties(node_stub PROPERTIES OUTPUT_NAME node LIBRARY_OUTPUT_DIRECTORY "${stub}")
   target_link_libraries(image_addon PRIVATE node_stub)
   # Android 15 and later can use 16 KB memory pages.
-  target_link_options(image_addon PRIVATE -Wl,-z,max-page-size=16384 -Wl,--exclude-libs,ALL -s)
+  target_link_options(image_addon PRIVATE -Wl,-z,max-page-size=16384 -Wl,-soname,libimage.so -Wl,--exclude-libs,ALL -s)
   set_target_properties(image_addon PROPERTIES PREFIX lib OUTPUT_NAME image SUFFIX .so)
 elseif(WIN32)
   list(JOIN names "\n" exports)

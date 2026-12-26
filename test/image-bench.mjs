@@ -1,4 +1,4 @@
-// node test/image-bench.mjs <library> <output folder>
+// node test/image-bench.mjs <library> <output folder> [note about the machine]
 // Eight fresh processes in the order A B B A B A A B. A is JavaScript, B is the native library.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -13,7 +13,7 @@ import { load } from '../example/image/load.mjs';
 import { order, warmup, recorded, cases, header } from './image-protocol.mjs';
 
 const self = fileURLToPath(import.meta.url);
-const [mode, second] = process.argv.slice(2);
+const [mode, second, third] = process.argv.slice(2);
 
 function run(implementation, library) {
   const image = implementation === 'native' ? load(library) : reference;
@@ -41,9 +41,9 @@ function run(implementation, library) {
 }
 
 if (mode === '--run') {
-  run(second, process.argv[4]);
+  run(second, third);
 } else {
-  assert.ok(mode && second, 'Usage: node test/image-bench.mjs <library> <output folder>');
+  assert.ok(mode && second, 'Usage: node test/image-bench.mjs <library> <output folder> [note]');
   const library = resolve(mode), folder = resolve(second), lines = [header.join(',')], digests = {};
   const before = loadavg()[0];
   for (const [index, letter] of [...order].entries()) {
@@ -62,6 +62,7 @@ if (mode === '--run') {
     build: readFileSync(join(dirname(library), 'build.txt'), 'utf8').trim().split('\n'),
     order, loadBefore: +before.toFixed(2), loadAfter: +loadavg()[0].toFixed(2)
   };
+  if (third) environment.note = third;
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, 'samples.csv'), lines.join('\n') + '\n');
   writeFileSync(join(folder, 'environment.json'), JSON.stringify(environment, null, 2) + '\n');

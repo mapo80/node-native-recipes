@@ -8,7 +8,7 @@
 |---|---|---|
 | JavaScript modules | [Shared worker](../example/shared/worker.mjs) and [fixture](../example/shared/measure.mjs) | Keep the common computation independent of DOM, filesystem and host services. Expose host functions only where needed. |
 | C++ embedding | [Mobile entry](../example/embed.h) calls `node::Start(int, char**)` | Link against the exact runtime you built. Recheck exported symbols whenever changing Node, flags, platform or compiler. |
-| C Node-API | [Counter](../example/count.c), API level 8 | Use only the selected C API surface. Build a binary for each OS, CPU and SDK. Test initialization in both main and worker environments. |
+| C Node-API | [Counter](../example/count.c) and [image add-on](image.md), API level 8 | Use only the selected C API surface. Build a binary for each OS, CPU and SDK. Test initialization in both main and worker environments. |
 
 Read [the Node.js embedder guide](https://nodejs.org/docs/v26.15.1/api/embedding.html), [the pinned C++ declarations](https://github.com/nodejs/node/blob/v26.15.1/src/node.h) and [Node-API ABI stability](https://nodejs.org/docs/v26.15.1/api/n-api.html). The ABI promise of Node-API applies to that API. It does not cover the host C++ entry, direct V8 or libuv use, external dependencies or cross-OS binary compatibility.
 

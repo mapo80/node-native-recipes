@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-26",
+  "platform": "linux",
+  "release": "6.8.0-117-generic",
+  "arch": "arm64",
+  "cpu": "unknown",
+  "threads": 6,
+  "memoryGiB": 12,
+  "node": "v26.15.1",
+  "build": [
+    "target linux",
+    "tools c++ (Debian 12.2.0-14+deb12u1) 12.2.0"
+  ],
+  "order": "ABBABAAB",
+  "loadBefore": 0,
+  "loadAfter": 0.08,
+  "note": "Linux container"
+}

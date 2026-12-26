@@ -24,7 +24,7 @@ if [ "$1" = sanitize ]; then
     node test/image.test.mjs /tmp/checked/image.node'
 elif [ "$1" = bench ]; then
   docker exec "$name" ./example/image/build.sh linux
-  docker exec "$name" node test/image-bench.mjs out/image/linux/image.node result
+  docker exec "$name" node test/image-bench.mjs out/image/linux/image.node result 'Linux container'
   mkdir -p "$root/.build/bench/linux"
   docker cp -q "$name:/work/result/." "$root/.build/bench/linux/"
 else

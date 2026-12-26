@@ -47,7 +47,7 @@ The add-on retains no JavaScript handles and stores no environment in global sta
 
 * Use the feature table in [the Node.js guide](node.md). This runtime omits npm, the inspector and built-in TypeScript handling. Build and bundle on your development machine.
 * Test your packaged process and its libraries with your real signing configuration. On macOS, review [the Hardened Runtime and JIT entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.cs.allow-jit). This local run does not establish notarization, sandbox or store compatibility.
-* Linux and Windows can run the pure JavaScript checks with a compatible Node installation. The compiler flags here target Mach-O bundles. For those systems start from [upstream platform instructions](https://github.com/nodejs/node/blob/v26.15.1/BUILDING.md), build an add-on for the actual ABI, and run equivalent tests. There is no verified Linux or Windows desktop build in this repository.
+* Linux and Windows can run the pure JavaScript checks with a compatible Node installation. The compiler flags here target Mach-O bundles. For those systems start from [upstream platform instructions](https://github.com/nodejs/node/blob/v26.15.1/BUILDING.md), build an add-on for the actual ABI, and run equivalent tests. This repository has no verified Linux or Windows build of the runtime or a desktop application. [The image add-on](image.md) does build for both systems: it ran in Linux and is linked but not run for Windows.
 
 ## Troubleshooting
 

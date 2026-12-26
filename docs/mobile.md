@@ -100,7 +100,7 @@ JOBS=4 ./build.sh ios
 ./test/layout.sh
 ```
 
-[The iOS build](../runtime/ios.sh) links Node and its dependencies into a dynamic framework and exports a limited symbol set. [The sample](../example/ios.sh) builds a separate framework for the extension, sets the run path and checks the SDK platform. The iPhoneOS output in `.build/ios/Worker.app` has no device provisioning or distribution signature. It requires your own identifiers, signing identity, provisioning and install process.
+[The iOS build](../runtime/ios.sh) links Node and its dependencies into a dynamic framework and exports a limited symbol set. [The sample](../example/ios.sh) builds a separate framework for the extension, sets the run path and checks the SDK platform. For a larger C++ library, [the image add-on](image.md#ios) builds one framework per SDK with CMake. The iPhoneOS output in `.build/ios/Worker.app` has no device provisioning or distribution signature. It requires your own identifiers, signing identity, provisioning and install process.
 
 ### Why these constraints matter
 

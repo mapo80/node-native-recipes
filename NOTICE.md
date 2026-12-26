@@ -12,6 +12,16 @@ This is an independent project. The upstream maintainers listed below have provi
 * [Node-API headers 1.9.0](https://registry.npmjs.org/node-api-headers/1.9.0) are downloaded during the sample build. Keep their [upstream license](https://github.com/nodejs/node-api-headers/blob/main/LICENSE) with any redistributed copy.
 * [Source release checksums](https://nodejs.org/download/release/v26.15.1/SHASUMS256.txt) and the [pinned recipe](runtime/versions.sh) identify the source inputs. A digest check does not replace reviewing the provenance of those inputs.
 
+## Image add-on
+
+The image library in `example/image`, its JavaScript version, build files and tests are original work under the Apache License 2.0. They contain no third-party source. CMake downloads the Node-API headers named above, checks the pinned digest and puts [their MIT license](https://github.com/nodejs/node-api-headers/blob/main/LICENSE) next to each built library.
+
+The stubs for Android, iOS and Windows are generated from the symbol names in that package. They are used for linking only.
+
+Compiled libraries can contain compiler runtime code. The Linux and mingw-w64 builds link the GNU C++ runtime statically, which is covered by the GPL with the [GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html). The mingw-w64 build also contains parts of the [mingw-w64 runtime](https://www.mingw-w64.org/). The Android build uses the NDK's shared LLVM C++ runtime. Check the notices of your exact toolchain before you distribute a binary.
+
+The Linux container uses the [official Node.js image](https://github.com/nodejs/docker-node) and Debian packages. The emulated x64 check downloads the official Node.js archive and QEMU into a temporary container. None of them is included in this repository.
+
 ## Mobile patches
 
 The iOS series is adapted from [fogtape/nodejs-mobile, revision fd52c3a94792bb83846ad1d89587a9dd8199d09f](https://github.com/fogtape/nodejs-mobile/tree/fd52c3a94792bb83846ad1d89587a9dd8199d09f/patches), branch recipe-v26 for Node 26.12.1. The files retain their author credits and MIT notice references. They select the iOS changes for this Node release. See the [upstream license](https://github.com/fogtape/nodejs-mobile/blob/fd52c3a94792bb83846ad1d89587a9dd8199d09f/LICENSE) and the Node.js license above.

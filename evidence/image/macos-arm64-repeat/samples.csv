@@ -1,0 +1,385 @@
+process,implementation,case,iteration,elapsed_ms,cpu_ms,digest
+1,JavaScript,premultiply,0,16.3961,17.872,a4e8e4ab8178c958
+1,JavaScript,premultiply,1,15.2910,15.244,a4e8e4ab8178c958
+1,JavaScript,premultiply,2,15.9600,15.946,a4e8e4ab8178c958
+1,JavaScript,premultiply,3,15.8710,15.868,a4e8e4ab8178c958
+1,JavaScript,premultiply,4,15.7777,15.765,a4e8e4ab8178c958
+1,JavaScript,premultiply,5,15.3524,15.273,a4e8e4ab8178c958
+1,JavaScript,premultiply,6,15.2914,15.235,a4e8e4ab8178c958
+1,JavaScript,premultiply,7,15.2270,15.156,a4e8e4ab8178c958
+1,JavaScript,premultiply,8,15.8135,15.545,a4e8e4ab8178c958
+1,JavaScript,premultiply,9,15.7089,15.566,a4e8e4ab8178c958
+1,JavaScript,premultiply,10,15.6775,15.594,a4e8e4ab8178c958
+1,JavaScript,premultiply,11,15.3620,15.297,a4e8e4ab8178c958
+1,JavaScript,downscale,0,39.1751,46.388,c68d7eefbb52e37c
+1,JavaScript,downscale,1,32.4007,32.195,c68d7eefbb52e37c
+1,JavaScript,downscale,2,32.2551,32.077,c68d7eefbb52e37c
+1,JavaScript,downscale,3,32.5286,32.536,c68d7eefbb52e37c
+1,JavaScript,downscale,4,32.3675,32.304,c68d7eefbb52e37c
+1,JavaScript,downscale,5,33.1633,32.899,c68d7eefbb52e37c
+1,JavaScript,downscale,6,32.3703,32.290,c68d7eefbb52e37c
+1,JavaScript,downscale,7,33.6403,33.522,c68d7eefbb52e37c
+1,JavaScript,downscale,8,32.6472,32.571,c68d7eefbb52e37c
+1,JavaScript,downscale,9,35.2382,34.060,c68d7eefbb52e37c
+1,JavaScript,downscale,10,32.6367,32.480,c68d7eefbb52e37c
+1,JavaScript,downscale,11,32.7903,32.609,c68d7eefbb52e37c
+1,JavaScript,coverage,0,18.2074,29.412,bc3f32138a9fe935
+1,JavaScript,coverage,1,13.0857,17.467,bc3f32138a9fe935
+1,JavaScript,coverage,2,10.2090,13.949,bc3f32138a9fe935
+1,JavaScript,coverage,3,8.6498,9.657,bc3f32138a9fe935
+1,JavaScript,coverage,4,8.8216,8.745,bc3f32138a9fe935
+1,JavaScript,coverage,5,8.6752,13.106,bc3f32138a9fe935
+1,JavaScript,coverage,6,8.1520,8.125,bc3f32138a9fe935
+1,JavaScript,coverage,7,8.8445,13.961,bc3f32138a9fe935
+1,JavaScript,coverage,8,8.1437,8.115,bc3f32138a9fe935
+1,JavaScript,coverage,9,8.9493,13.802,bc3f32138a9fe935
+1,JavaScript,coverage,10,8.1662,8.103,bc3f32138a9fe935
+1,JavaScript,coverage,11,8.6179,11.932,bc3f32138a9fe935
+1,JavaScript,premultiply 4 x 4,0,6.0192,11.572,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,1,3.3571,6.503,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,2,3.3670,6.813,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,3,3.3385,5.486,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,4,3.2389,3.196,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,5,3.2931,3.264,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,6,3.1386,3.139,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,7,3.1375,3.139,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,8,3.3103,3.311,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,9,3.2914,3.283,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,10,3.3710,3.372,ae06422cebf3ee7d
+1,JavaScript,premultiply 4 x 4,11,3.3628,3.363,ae06422cebf3ee7d
+2,native,premultiply,0,8.2324,8.626,a4e8e4ab8178c958
+2,native,premultiply,1,8.3622,8.317,a4e8e4ab8178c958
+2,native,premultiply,2,8.5030,8.510,a4e8e4ab8178c958
+2,native,premultiply,3,8.2239,8.225,a4e8e4ab8178c958
+2,native,premultiply,4,8.2745,8.275,a4e8e4ab8178c958
+2,native,premultiply,5,8.4937,8.482,a4e8e4ab8178c958
+2,native,premultiply,6,8.6164,8.492,a4e8e4ab8178c958
+2,native,premultiply,7,8.5506,8.509,a4e8e4ab8178c958
+2,native,premultiply,8,8.3050,8.309,a4e8e4ab8178c958
+2,native,premultiply,9,8.2917,8.264,a4e8e4ab8178c958
+2,native,premultiply,10,12.8409,10.540,a4e8e4ab8178c958
+2,native,premultiply,11,18.4342,13.550,a4e8e4ab8178c958
+2,native,downscale,0,12.6985,10.674,c68d7eefbb52e37c
+2,native,downscale,1,7.9296,7.782,c68d7eefbb52e37c
+2,native,downscale,2,7.8979,7.794,c68d7eefbb52e37c
+2,native,downscale,3,8.6473,8.292,c68d7eefbb52e37c
+2,native,downscale,4,8.3840,8.175,c68d7eefbb52e37c
+2,native,downscale,5,9.0802,13.276,c68d7eefbb52e37c
+2,native,downscale,6,9.4466,10.247,c68d7eefbb52e37c
+2,native,downscale,7,7.7675,7.720,c68d7eefbb52e37c
+2,native,downscale,8,7.9465,7.787,c68d7eefbb52e37c
+2,native,downscale,9,8.4320,7.983,c68d7eefbb52e37c
+2,native,downscale,10,7.7931,7.780,c68d7eefbb52e37c
+2,native,downscale,11,7.6043,7.587,c68d7eefbb52e37c
+2,native,coverage,0,8.8341,8.452,bc3f32138a9fe935
+2,native,coverage,1,8.8801,8.283,bc3f32138a9fe935
+2,native,coverage,2,8.4500,8.112,bc3f32138a9fe935
+2,native,coverage,3,7.9217,7.862,bc3f32138a9fe935
+2,native,coverage,4,8.1929,8.044,bc3f32138a9fe935
+2,native,coverage,5,7.9661,7.911,bc3f32138a9fe935
+2,native,coverage,6,7.6847,7.666,bc3f32138a9fe935
+2,native,coverage,7,7.4160,7.411,bc3f32138a9fe935
+2,native,coverage,8,7.4625,7.452,bc3f32138a9fe935
+2,native,coverage,9,7.7556,7.740,bc3f32138a9fe935
+2,native,coverage,10,7.6796,7.657,bc3f32138a9fe935
+2,native,coverage,11,7.1641,7.165,bc3f32138a9fe935
+2,native,premultiply 4 x 4,0,6.2069,12.502,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,1,4.3066,8.610,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,2,4.3305,8.654,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,3,4.3997,4.466,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,4,4.3305,4.320,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,5,4.2732,4.266,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,6,4.3483,4.322,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,7,4.7823,4.692,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,8,4.4212,4.379,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,9,4.1571,4.149,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,10,4.1400,4.141,ae06422cebf3ee7d
+2,native,premultiply 4 x 4,11,4.2530,4.245,ae06422cebf3ee7d
+3,native,premultiply,0,8.3867,8.795,a4e8e4ab8178c958
+3,native,premultiply,1,8.5373,8.494,a4e8e4ab8178c958
+3,native,premultiply,2,8.2840,8.279,a4e8e4ab8178c958
+3,native,premultiply,3,8.3741,8.315,a4e8e4ab8178c958
+3,native,premultiply,4,8.1308,8.137,a4e8e4ab8178c958
+3,native,premultiply,5,8.1240,8.128,a4e8e4ab8178c958
+3,native,premultiply,6,8.2141,8.225,a4e8e4ab8178c958
+3,native,premultiply,7,8.2510,8.248,a4e8e4ab8178c958
+3,native,premultiply,8,8.1946,8.189,a4e8e4ab8178c958
+3,native,premultiply,9,8.5025,8.452,a4e8e4ab8178c958
+3,native,premultiply,10,8.2099,8.207,a4e8e4ab8178c958
+3,native,premultiply,11,8.2843,8.266,a4e8e4ab8178c958
+3,native,downscale,0,7.8222,7.768,c68d7eefbb52e37c
+3,native,downscale,1,7.6179,7.620,c68d7eefbb52e37c
+3,native,downscale,2,7.8488,7.813,c68d7eefbb52e37c
+3,native,downscale,3,7.8272,7.950,c68d7eefbb52e37c
+3,native,downscale,4,7.7591,7.734,c68d7eefbb52e37c
+3,native,downscale,5,7.9848,12.631,c68d7eefbb52e37c
+3,native,downscale,6,8.4596,9.486,c68d7eefbb52e37c
+3,native,downscale,7,7.5348,7.535,c68d7eefbb52e37c
+3,native,downscale,8,7.7391,7.706,c68d7eefbb52e37c
+3,native,downscale,9,7.5735,7.567,c68d7eefbb52e37c
+3,native,downscale,10,7.7830,7.759,c68d7eefbb52e37c
+3,native,downscale,11,7.5234,7.526,c68d7eefbb52e37c
+3,native,coverage,0,7.9713,7.959,bc3f32138a9fe935
+3,native,coverage,1,7.4409,7.442,bc3f32138a9fe935
+3,native,coverage,2,8.1377,7.935,bc3f32138a9fe935
+3,native,coverage,3,8.0395,7.923,bc3f32138a9fe935
+3,native,coverage,4,7.6969,7.659,bc3f32138a9fe935
+3,native,coverage,5,7.3840,7.385,bc3f32138a9fe935
+3,native,coverage,6,7.3906,7.384,bc3f32138a9fe935
+3,native,coverage,7,7.3676,7.371,bc3f32138a9fe935
+3,native,coverage,8,7.6715,7.646,bc3f32138a9fe935
+3,native,coverage,9,7.7645,7.721,bc3f32138a9fe935
+3,native,coverage,10,7.6436,7.613,bc3f32138a9fe935
+3,native,coverage,11,7.5885,7.547,bc3f32138a9fe935
+3,native,premultiply 4 x 4,0,4.5495,7.168,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,1,4.4976,8.919,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,2,4.4451,8.736,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,3,4.2480,4.249,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,4,4.2847,4.264,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,5,4.2622,4.248,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,6,4.2962,4.263,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,7,4.2344,4.235,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,8,4.2822,4.275,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,9,4.3138,4.299,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,10,4.2889,4.289,ae06422cebf3ee7d
+3,native,premultiply 4 x 4,11,4.2969,4.279,ae06422cebf3ee7d
+4,JavaScript,premultiply,0,16.1172,17.468,a4e8e4ab8178c958
+4,JavaScript,premultiply,1,15.5356,15.369,a4e8e4ab8178c958
+4,JavaScript,premultiply,2,15.7517,15.558,a4e8e4ab8178c958
+4,JavaScript,premultiply,3,15.5213,15.463,a4e8e4ab8178c958
+4,JavaScript,premultiply,4,16.2910,15.870,a4e8e4ab8178c958
+4,JavaScript,premultiply,5,15.2778,15.227,a4e8e4ab8178c958
+4,JavaScript,premultiply,6,15.8217,15.555,a4e8e4ab8178c958
+4,JavaScript,premultiply,7,15.3852,15.329,a4e8e4ab8178c958
+4,JavaScript,premultiply,8,15.3789,15.310,a4e8e4ab8178c958
+4,JavaScript,premultiply,9,15.3772,15.279,a4e8e4ab8178c958
+4,JavaScript,premultiply,10,16.6428,16.047,a4e8e4ab8178c958
+4,JavaScript,premultiply,11,15.5372,15.346,a4e8e4ab8178c958
+4,JavaScript,downscale,0,39.2226,46.015,c68d7eefbb52e37c
+4,JavaScript,downscale,1,32.8125,32.533,c68d7eefbb52e37c
+4,JavaScript,downscale,2,32.4285,32.300,c68d7eefbb52e37c
+4,JavaScript,downscale,3,32.5774,32.526,c68d7eefbb52e37c
+4,JavaScript,downscale,4,32.0689,31.911,c68d7eefbb52e37c
+4,JavaScript,downscale,5,32.3473,32.190,c68d7eefbb52e37c
+4,JavaScript,downscale,6,33.2784,33.043,c68d7eefbb52e37c
+4,JavaScript,downscale,7,33.7192,33.254,c68d7eefbb52e37c
+4,JavaScript,downscale,8,33.9315,33.135,c68d7eefbb52e37c
+4,JavaScript,downscale,9,32.2199,32.093,c68d7eefbb52e37c
+4,JavaScript,downscale,10,32.6479,32.380,c68d7eefbb52e37c
+4,JavaScript,downscale,11,32.1365,32.106,c68d7eefbb52e37c
+4,JavaScript,coverage,0,17.6608,24.890,bc3f32138a9fe935
+4,JavaScript,coverage,1,12.8600,17.387,bc3f32138a9fe935
+4,JavaScript,coverage,2,11.2076,16.646,bc3f32138a9fe935
+4,JavaScript,coverage,3,8.3796,8.343,bc3f32138a9fe935
+4,JavaScript,coverage,4,9.3277,13.413,bc3f32138a9fe935
+4,JavaScript,coverage,5,8.8257,9.869,bc3f32138a9fe935
+4,JavaScript,coverage,6,9.0421,8.868,bc3f32138a9fe935
+4,JavaScript,coverage,7,9.2747,14.165,bc3f32138a9fe935
+4,JavaScript,coverage,8,8.3702,8.271,bc3f32138a9fe935
+4,JavaScript,coverage,9,10.2254,14.968,bc3f32138a9fe935
+4,JavaScript,coverage,10,10.0252,9.355,bc3f32138a9fe935
+4,JavaScript,coverage,11,11.4633,17.169,bc3f32138a9fe935
+4,JavaScript,premultiply 4 x 4,0,5.5802,10.626,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,1,3.3171,6.051,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,2,3.8143,7.519,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,3,3.3009,6.522,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,4,3.3171,3.362,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,5,3.1887,3.174,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,6,3.2674,3.225,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,7,3.6565,3.469,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,8,3.2259,3.191,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,9,3.1750,3.175,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,10,3.3996,3.275,ae06422cebf3ee7d
+4,JavaScript,premultiply 4 x 4,11,3.1943,3.186,ae06422cebf3ee7d
+5,native,premultiply,0,9.1410,9.160,a4e8e4ab8178c958
+5,native,premultiply,1,8.7703,8.621,a4e8e4ab8178c958
+5,native,premultiply,2,9.1218,8.758,a4e8e4ab8178c958
+5,native,premultiply,3,9.3674,8.728,a4e8e4ab8178c958
+5,native,premultiply,4,10.4938,9.593,a4e8e4ab8178c958
+5,native,premultiply,5,8.9052,8.656,a4e8e4ab8178c958
+5,native,premultiply,6,8.6889,8.532,a4e8e4ab8178c958
+5,native,premultiply,7,8.8103,8.553,a4e8e4ab8178c958
+5,native,premultiply,8,10.4575,9.558,a4e8e4ab8178c958
+5,native,premultiply,9,14.4255,11.289,a4e8e4ab8178c958
+5,native,premultiply,10,17.3801,13.702,a4e8e4ab8178c958
+5,native,premultiply,11,8.9689,8.712,a4e8e4ab8178c958
+5,native,downscale,0,11.4883,9.818,c68d7eefbb52e37c
+5,native,downscale,1,8.5892,7.951,c68d7eefbb52e37c
+5,native,downscale,2,8.3292,8.130,c68d7eefbb52e37c
+5,native,downscale,3,7.8594,8.031,c68d7eefbb52e37c
+5,native,downscale,4,7.8680,7.819,c68d7eefbb52e37c
+5,native,downscale,5,8.7464,13.687,c68d7eefbb52e37c
+5,native,downscale,6,9.1388,10.056,c68d7eefbb52e37c
+5,native,downscale,7,7.8252,7.682,c68d7eefbb52e37c
+5,native,downscale,8,7.9612,7.739,c68d7eefbb52e37c
+5,native,downscale,9,7.7408,7.713,c68d7eefbb52e37c
+5,native,downscale,10,7.6748,7.642,c68d7eefbb52e37c
+5,native,downscale,11,7.9774,7.827,c68d7eefbb52e37c
+5,native,coverage,0,8.0035,7.913,bc3f32138a9fe935
+5,native,coverage,1,8.2834,8.030,bc3f32138a9fe935
+5,native,coverage,2,8.0100,7.862,bc3f32138a9fe935
+5,native,coverage,3,7.5681,7.474,bc3f32138a9fe935
+5,native,coverage,4,7.7403,7.672,bc3f32138a9fe935
+5,native,coverage,5,7.4056,7.385,bc3f32138a9fe935
+5,native,coverage,6,7.3830,7.375,bc3f32138a9fe935
+5,native,coverage,7,7.4548,7.435,bc3f32138a9fe935
+5,native,coverage,8,7.6738,7.603,bc3f32138a9fe935
+5,native,coverage,9,7.6834,7.648,bc3f32138a9fe935
+5,native,coverage,10,7.7140,7.594,bc3f32138a9fe935
+5,native,coverage,11,8.7370,8.336,bc3f32138a9fe935
+5,native,premultiply 4 x 4,0,6.5886,13.321,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,1,4.3910,8.564,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,2,4.5319,8.956,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,3,4.5918,5.119,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,4,4.3310,4.308,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,5,4.3515,4.336,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,6,4.4216,4.358,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,7,4.5126,4.368,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,8,4.2790,4.278,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,9,4.3643,4.325,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,10,4.3224,4.296,ae06422cebf3ee7d
+5,native,premultiply 4 x 4,11,4.5127,4.394,ae06422cebf3ee7d
+6,JavaScript,premultiply,0,17.4398,18.176,a4e8e4ab8178c958
+6,JavaScript,premultiply,1,15.4488,15.281,a4e8e4ab8178c958
+6,JavaScript,premultiply,2,16.3810,15.695,a4e8e4ab8178c958
+6,JavaScript,premultiply,3,19.7529,17.855,a4e8e4ab8178c958
+6,JavaScript,premultiply,4,19.6020,17.401,a4e8e4ab8178c958
+6,JavaScript,premultiply,5,18.9262,17.076,a4e8e4ab8178c958
+6,JavaScript,premultiply,6,16.9625,16.111,a4e8e4ab8178c958
+6,JavaScript,premultiply,7,15.6935,15.437,a4e8e4ab8178c958
+6,JavaScript,premultiply,8,15.9915,15.627,a4e8e4ab8178c958
+6,JavaScript,premultiply,9,17.7354,16.505,a4e8e4ab8178c958
+6,JavaScript,premultiply,10,18.9686,16.800,a4e8e4ab8178c958
+6,JavaScript,premultiply,11,19.9269,17.233,a4e8e4ab8178c958
+6,JavaScript,downscale,0,58.3081,58.761,c68d7eefbb52e37c
+6,JavaScript,downscale,1,40.7664,36.635,c68d7eefbb52e37c
+6,JavaScript,downscale,2,35.6985,33.840,c68d7eefbb52e37c
+6,JavaScript,downscale,3,33.9165,33.397,c68d7eefbb52e37c
+6,JavaScript,downscale,4,33.2264,32.765,c68d7eefbb52e37c
+6,JavaScript,downscale,5,33.0613,32.694,c68d7eefbb52e37c
+6,JavaScript,downscale,6,32.5784,32.400,c68d7eefbb52e37c
+6,JavaScript,downscale,7,33.7524,33.191,c68d7eefbb52e37c
+6,JavaScript,downscale,8,32.4183,32.305,c68d7eefbb52e37c
+6,JavaScript,downscale,9,32.8222,32.733,c68d7eefbb52e37c
+6,JavaScript,downscale,10,32.9236,32.736,c68d7eefbb52e37c
+6,JavaScript,downscale,11,32.6334,32.453,c68d7eefbb52e37c
+6,JavaScript,coverage,0,17.3062,23.919,bc3f32138a9fe935
+6,JavaScript,coverage,1,14.7598,20.509,bc3f32138a9fe935
+6,JavaScript,coverage,2,9.5943,9.588,bc3f32138a9fe935
+6,JavaScript,coverage,3,10.4733,15.480,bc3f32138a9fe935
+6,JavaScript,coverage,4,8.8891,8.801,bc3f32138a9fe935
+6,JavaScript,coverage,5,9.3462,14.123,bc3f32138a9fe935
+6,JavaScript,coverage,6,8.0930,8.089,bc3f32138a9fe935
+6,JavaScript,coverage,7,8.6730,14.095,bc3f32138a9fe935
+6,JavaScript,coverage,8,8.2604,8.263,bc3f32138a9fe935
+6,JavaScript,coverage,9,8.5996,12.262,bc3f32138a9fe935
+6,JavaScript,coverage,10,8.6955,9.706,bc3f32138a9fe935
+6,JavaScript,coverage,11,8.5598,8.539,bc3f32138a9fe935
+6,JavaScript,premultiply 4 x 4,0,6.4093,14.413,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,1,3.7095,6.503,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,2,3.8127,5.314,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,3,3.4007,6.570,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,4,3.4071,6.852,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,5,3.7691,6.512,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,6,3.2290,3.230,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,7,3.2265,3.208,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,8,3.2728,3.266,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,9,3.1424,3.143,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,10,3.1426,3.144,ae06422cebf3ee7d
+6,JavaScript,premultiply 4 x 4,11,3.1483,3.141,ae06422cebf3ee7d
+7,JavaScript,premultiply,0,16.7760,18.000,a4e8e4ab8178c958
+7,JavaScript,premultiply,1,15.3789,15.370,a4e8e4ab8178c958
+7,JavaScript,premultiply,2,15.2695,15.218,a4e8e4ab8178c958
+7,JavaScript,premultiply,3,15.8152,15.668,a4e8e4ab8178c958
+7,JavaScript,premultiply,4,15.9103,15.725,a4e8e4ab8178c958
+7,JavaScript,premultiply,5,16.1996,15.854,a4e8e4ab8178c958
+7,JavaScript,premultiply,6,15.3299,15.302,a4e8e4ab8178c958
+7,JavaScript,premultiply,7,15.1211,15.112,a4e8e4ab8178c958
+7,JavaScript,premultiply,8,15.0081,14.952,a4e8e4ab8178c958
+7,JavaScript,premultiply,9,15.3892,15.364,a4e8e4ab8178c958
+7,JavaScript,premultiply,10,15.2849,15.248,a4e8e4ab8178c958
+7,JavaScript,premultiply,11,15.9394,15.634,a4e8e4ab8178c958
+7,JavaScript,downscale,0,40.5136,48.113,c68d7eefbb52e37c
+7,JavaScript,downscale,1,34.0475,33.353,c68d7eefbb52e37c
+7,JavaScript,downscale,2,32.9319,32.684,c68d7eefbb52e37c
+7,JavaScript,downscale,3,32.9746,32.780,c68d7eefbb52e37c
+7,JavaScript,downscale,4,33.7378,33.204,c68d7eefbb52e37c
+7,JavaScript,downscale,5,36.6045,34.850,c68d7eefbb52e37c
+7,JavaScript,downscale,6,32.8427,32.550,c68d7eefbb52e37c
+7,JavaScript,downscale,7,33.2920,32.935,c68d7eefbb52e37c
+7,JavaScript,downscale,8,33.4975,33.028,c68d7eefbb52e37c
+7,JavaScript,downscale,9,34.4815,33.315,c68d7eefbb52e37c
+7,JavaScript,downscale,10,33.7758,33.497,c68d7eefbb52e37c
+7,JavaScript,downscale,11,34.1260,34.058,c68d7eefbb52e37c
+7,JavaScript,coverage,0,18.1854,25.800,bc3f32138a9fe935
+7,JavaScript,coverage,1,12.4621,17.119,bc3f32138a9fe935
+7,JavaScript,coverage,2,11.0296,16.726,bc3f32138a9fe935
+7,JavaScript,coverage,3,8.3295,8.315,bc3f32138a9fe935
+7,JavaScript,coverage,4,8.7518,12.452,bc3f32138a9fe935
+7,JavaScript,coverage,5,8.5556,9.563,bc3f32138a9fe935
+7,JavaScript,coverage,6,8.0322,8.024,bc3f32138a9fe935
+7,JavaScript,coverage,7,9.0121,14.106,bc3f32138a9fe935
+7,JavaScript,coverage,8,8.7228,8.637,bc3f32138a9fe935
+7,JavaScript,coverage,9,8.9288,14.487,bc3f32138a9fe935
+7,JavaScript,coverage,10,9.4852,9.001,bc3f32138a9fe935
+7,JavaScript,coverage,11,9.4163,14.247,bc3f32138a9fe935
+7,JavaScript,premultiply 4 x 4,0,4.7077,8.869,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,1,3.3593,6.609,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,2,3.4935,6.645,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,3,3.3186,5.415,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,4,3.1969,3.190,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,5,3.1881,3.189,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,6,3.1927,3.193,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,7,3.2381,3.210,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,8,3.2711,3.223,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,9,3.1748,3.175,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,10,3.1774,3.179,ae06422cebf3ee7d
+7,JavaScript,premultiply 4 x 4,11,3.1963,3.189,ae06422cebf3ee7d
+8,native,premultiply,0,8.2338,8.643,a4e8e4ab8178c958
+8,native,premultiply,1,8.8250,8.588,a4e8e4ab8178c958
+8,native,premultiply,2,8.5869,8.556,a4e8e4ab8178c958
+8,native,premultiply,3,8.2282,8.216,a4e8e4ab8178c958
+8,native,premultiply,4,8.2247,8.217,a4e8e4ab8178c958
+8,native,premultiply,5,8.6676,8.656,a4e8e4ab8178c958
+8,native,premultiply,6,8.7274,8.623,a4e8e4ab8178c958
+8,native,premultiply,7,8.7663,8.628,a4e8e4ab8178c958
+8,native,premultiply,8,8.2942,8.293,a4e8e4ab8178c958
+8,native,premultiply,9,8.7788,8.751,a4e8e4ab8178c958
+8,native,premultiply,10,8.3197,8.299,a4e8e4ab8178c958
+8,native,premultiply,11,8.2177,8.213,a4e8e4ab8178c958
+8,native,downscale,0,7.6949,7.653,c68d7eefbb52e37c
+8,native,downscale,1,7.6652,7.630,c68d7eefbb52e37c
+8,native,downscale,2,8.0749,8.073,c68d7eefbb52e37c
+8,native,downscale,3,7.8758,7.993,c68d7eefbb52e37c
+8,native,downscale,4,7.9041,7.889,c68d7eefbb52e37c
+8,native,downscale,5,8.1955,12.479,c68d7eefbb52e37c
+8,native,downscale,6,8.3499,9.569,c68d7eefbb52e37c
+8,native,downscale,7,7.5963,7.584,c68d7eefbb52e37c
+8,native,downscale,8,7.7845,7.776,c68d7eefbb52e37c
+8,native,downscale,9,8.2431,8.226,c68d7eefbb52e37c
+8,native,downscale,10,8.0028,7.913,c68d7eefbb52e37c
+8,native,downscale,11,8.1247,7.934,c68d7eefbb52e37c
+8,native,coverage,0,8.3200,8.204,bc3f32138a9fe935
+8,native,coverage,1,7.8210,7.797,bc3f32138a9fe935
+8,native,coverage,2,7.5841,7.555,bc3f32138a9fe935
+8,native,coverage,3,7.6858,7.665,bc3f32138a9fe935
+8,native,coverage,4,7.5559,7.558,bc3f32138a9fe935
+8,native,coverage,5,7.8578,7.834,bc3f32138a9fe935
+8,native,coverage,6,7.8408,7.835,bc3f32138a9fe935
+8,native,coverage,7,7.8088,7.783,bc3f32138a9fe935
+8,native,coverage,8,7.6666,7.639,bc3f32138a9fe935
+8,native,coverage,9,7.3654,7.347,bc3f32138a9fe935
+8,native,coverage,10,7.3020,7.303,bc3f32138a9fe935
+8,native,coverage,11,7.3710,7.359,bc3f32138a9fe935
+8,native,premultiply 4 x 4,0,6.5289,12.931,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,1,4.4009,6.838,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,2,4.4927,6.676,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,3,4.3233,8.847,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,4,4.4027,7.935,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,5,4.1899,4.191,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,6,4.3182,4.275,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,7,4.4357,4.437,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,8,4.4187,4.419,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,9,4.3561,4.315,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,10,4.2390,4.240,ae06422cebf3ee7d
+8,native,premultiply 4 x 4,11,4.2121,4.206,ae06422cebf3ee7d

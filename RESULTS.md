@@ -1,6 +1,6 @@
 # Performance and verification report
 
-**Recorded 26 December 2026** · [Measured tables and charts](docs/performance.md) · [Graphics case study](docs/case-study.md) · [Build recipes](README.md)
+**Recorded 26 December 2026** · [Measured tables and charts](docs/performance.md) · [Image add-on tables](docs/image-performance.md) · [Graphics case study](docs/case-study.md) · [Build recipes](README.md)
 
 ## What the results answer
 
@@ -96,6 +96,7 @@ node test/check.mjs evidence/{mac,android,ios-simulator}/result.json evidence/br
 node test/report.test.mjs
 node test/case-study.test.mjs
 node test/report.mjs | diff -u docs/performance.md -
+node test/image-report.test.mjs
 ```
 
 For new timings, run all [four platform examples](README.md#pick-a-build) and use `node test/report.mjs .build`. Use `node test/report.mjs evidence` or `node test/report.mjs evidence/repeat` to print a single recorded session. The default generator validates both sessions, then prints the first distribution and the side-by-side medians. A replay verifies consistency of captured data and cannot attest to the device that produced it.
@@ -113,6 +114,45 @@ For new timings, run all [four platform examples](README.md#pick-a-build) and us
 | [Statistical tests](test/report.test.mjs) | Even and odd median, nearest rank p95, pairing, missing and invalid observations | More sessions, other hardware and thermal states |
 
 Two regression cases are especially easy to miss. A report copied from a Mac once passed in an Android folder. A cached executable with the correct digest lost its execution bit and was still accepted. Both cases now have explicit negative tests. The ELF checker also reads the complete header before matching the machine type, avoiding a false failure from a closed output pipe.
+
+## 5. Image add-on
+
+[The image add-on](docs/image.md) is a separate runnable workload with its own C++ core and JavaScript implementation. **[Open its measured tables](docs/image-performance.md).** All inputs are generated, so anyone can repeat the measurement.
+
+1. Start eight fresh processes in the order A B B A B A A B, with JavaScript as A and C++ as B. Alternating the order spreads slow changes of the machine over both.
+2. In each process run every case 12 times. Drop the first four as warm-up. This leaves 32 samples per implementation and case.
+3. Time a batch of calls with `performance.now()` and `process.cpuUsage()`. Include argument checks and result allocation. Exclude input creation, library loading and hashing.
+4. Compare a digest of every output. One different byte stops the run.
+5. Save every sample, including the warm-up, with the toolchain and the system load. [The report test](test/image-report.test.mjs) recomputes the page from these files.
+
+The cells show the JavaScript median divided by the C++ median. Values above 1 favor C++.
+
+| Work per call | macOS | macOS, repeat | Linux container |
+|---|---:|---:|---:|
+| Premultiply 1280 × 800 | 1.83× | 1.84× | 1.87× |
+| Downscale 1280 × 800 to 480 × 300 | 4.18× | 4.16× | 4.30× |
+| Coverage 1200 × 700, 1,024 points | 1.14× | 1.15× | 1.57× |
+| Premultiply 4 × 4 | 0.75× | 0.75× | 0.58× |
+
+Downscaling is the clear candidate for C++ here. Coverage gains so little on macOS that the extra builds may not be worth it. For 16 pixels the call itself costs more than the work, so JavaScript wins.
+
+All sessions ran on the same M2 Pro Mac. The Linux container ran in a virtual machine with six CPUs. The Mac was in normal use with other programs open. We dropped a session if the load was 12 or higher, if a compiler was running, or if other programs repeatedly used about two cores or more. This rule does not look at the results. The kept sessions still contain slow samples, visible in the p95 and maximum columns. Nothing here describes a phone, Windows or an x64 processor.
+
+| Check | What was verified | What remains |
+|---|---|---|
+| [Parity](test/image.test.mjs) | 13 tests on macOS arm64, Linux arm64 and Linux x64 under emulation, including two workers | Windows, Android, iOS and an x64 processor |
+| [Sanitizers](test/image-linux-more.sh) | The same tests with address and undefined behaviour checks on Linux arm64 | Other targets |
+| [Binary layout](test/image-layout.sh) | Format, CPU, registration symbol, dependencies, 16 KB ELF segments, Apple platform, minimum system and signature of seven libraries | Loading in a packaged mobile or Windows application |
+| MSVC recipe | Nothing yet | Build and test on Windows |
+
+### Pending application comparisons
+
+An isolated loop cannot show whether a whole application gets faster. These rows stay empty until both versions have been measured in the packaged application.
+
+| Application comparison | Before | After | Status |
+|---|---|---|---|
+| Desktop, interactive graphics application | — | — | **Pending** |
+| Android, interactive graphics application | — | — | **Pending** |
 
 ## Release questions
 

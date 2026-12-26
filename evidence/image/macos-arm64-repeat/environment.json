@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-26",
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "cpu": "Apple M2 Pro",
+  "threads": 10,
+  "memoryGiB": 32,
+  "node": "v26.15.1",
+  "build": [
+    "target mac",
+    "tools Apple clang version 17.0.0 (clang-1700.6.3.2)"
+  ],
+  "order": "ABBABAAB",
+  "loadBefore": 6.57,
+  "loadAfter": 6.28
+}
