@@ -97,6 +97,7 @@ node test/report.test.mjs
 node test/case-study.test.mjs
 node test/report.mjs | diff -u docs/performance.md -
 node test/image-report.test.mjs
+node test/application.test.mjs
 ```
 
 For new timings, run all [four platform examples](README.md#pick-a-build) and use `node test/report.mjs .build`. Use `node test/report.mjs evidence` or `node test/report.mjs evidence/repeat` to print a single recorded session. The default generator validates both sessions, then prints the first distribution and the side-by-side medians. A replay verifies consistency of captured data and cannot attest to the device that produced it.
@@ -145,14 +146,33 @@ All sessions ran on the same M2 Pro Mac. The Linux container ran in a virtual ma
 | [Binary layout](test/image-layout.sh) | Format, CPU, registration symbol, dependencies, 16 KB ELF segments, Apple platform, minimum system and signature of seven libraries | Loading in a packaged mobile or Windows application |
 | MSVC recipe | Nothing yet | Build and test on Windows |
 
-### Pending application comparisons
+### Application comparisons
 
-An isolated loop cannot show whether a whole application gets faster. These rows stay empty until both versions have been measured in the packaged application.
+An isolated loop cannot show whether a whole application gets faster. For that we took the graphics application of [the case study](docs/case-study.md), a program with a 3D scene, its own interface and sound. We replaced its WebAssembly image decoder and JavaScript drawing routines with one C++ library and compared packaged builds of the same source. The library is private and separate from the example here. [All launches](evidence/case-study/application-library.csv) are recorded.
 
-| Application comparison | Before | After | Status |
-|---|---|---|---|
-| Desktop, interactive graphics application | — | — | **Pending** |
-| Android, interactive graphics application | — | — | **Pending** |
+Order: A B B A, then B A A B, with the reversed order for the second Android series. State hashes and two fixed frames were identical byte for byte before and after, on both systems.
+
+| Measurement | Before | After | Launches per version |
+|---|---:|---:|---:|
+| Desktop, start to interactive 3D scene, median | 4,656 ms | 4,425 ms | 8 |
+| Desktop, peak resident memory in a whole session, median | 902 MB | 853 MB | 4 |
+| Desktop, frame interval p99 in a whole session, median | 9.38 ms | 9.38 ms | 4 |
+| Android phone from 2017, start to interactive 3D scene, mean | 22.3 s | 20.6 s | 8 |
+| Android phone from 2017, slowest interface layout per launch, median | 1,039 ms | 671 ms | 7 and 6 |
+
+* **Desktop.** An Apple M2 Pro. The start is about 5% faster, memory falls by about 49 MB, and frame pacing does not change. In the start-only series the slowest launch with the library beat the fastest one without it. In the whole sessions the ranges overlap.
+* **Android.** A physical phone with Android 15. The version with the library was faster in all four blocks, by 0.9 to 2.9 s. Single launches of the old version already differ by 6 s, so treat the start as a likely gain and the layout as the clear one. In three of the sixteen launches the graphics driver stopped the application after the scene had appeared. That happened with both versions and has a different cause, described below.
+* **Decision.** The library replaced the old routines on every native target. The old ones remain as the reference for tests.
+
+### What the phone showed about graphics
+
+Three observations from the same application, useful for anyone who embeds a WebGPU implementation on Android. They describe individual devices, not whole families of chips.
+
+| Observation | Measurement |
+|---|---|
+| **Two images for the window make the CPU and the GPU take turns.** With FIFO presentation the implementation asked for two. A mode with three let the work overlap. | Tablet with a Mali-G51: 160 and 166 ms per frame with two images, 84 and 86 ms with three. A tablet from 2022 with an Adreno 730 showed no difference. |
+| **A shader that reads several storage buffers can hang an old driver.** Turning off the added bounds checks stopped the hang. That switch also changes checks in the driver, so the exact cause is open. Passing the data as vertex attributes and textures solved it without removing any check. | Phone with an Adreno 540 and a driver from 2019: GPU hangs in 20 of 22 launches before, none in 28 after. |
+| **An emulator says nothing about a phone's GPU.** The same build ran a whole session at 60 frames per second in the Android emulator on a Mac. | About 3 to 5 frames per second on the 2017 phone before these changes. |
 
 ## Release questions
 

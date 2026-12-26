@@ -123,7 +123,7 @@ Commands below assume Bash on Apple silicon and the tools listed on each platfor
 | [iOS Simulator arm64](docs/mobile.md#ios) | `./build.sh ios-simulator` | `./example/ios.sh ios-simulator && ./test/ios-simulator.sh` | iPhone 17 Simulator |
 | [iOS device arm64](docs/mobile.md#ios) | `./build.sh ios` | `./example/ios.sh ios` | Link and binary layout only |
 
-The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows and physical phones have no measured results here.
+The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows has no measured results here. One physical Android phone appears in [the application comparison](RESULTS.md#application-comparisons).
 
 ### Image add-on
 
@@ -203,7 +203,7 @@ These are medians of 32 warm iterations per implementation. The emulator ran on 
 
 ### Moving the library to desktop and Android
 
-This application work is pending. [The results page](RESULTS.md#pending-application-comparisons) has a row for each comparison. The target design separates a C++17 core from the Node-API binding and platform packaging. A desktop `.node` module, Android shared object and iOS framework must each match their runtime. Windows and Linux require separate builds and tests. [The image add-on](docs/image.md) applies this structure to an independent example. The browser continues to use web APIs.
+[The application results](RESULTS.md#application-comparisons) compare whole packaged programs with and without a shared C++ image library, on a desktop and on a physical Android phone. The design separates a C++17 core from the Node-API binding and platform packaging. A desktop `.node` module, Android shared object and iOS framework must each match their runtime. Windows and Linux require separate builds and tests. [The image add-on](docs/image.md) applies this structure to an independent example. The browser continues to use web APIs.
 
 Start with a packaged desktop baseline. Measure each candidate against the same application, settings and inputs in alternating order. Check raw pixels and deterministic state, then compare time to an interactive screen, frame intervals, CPU, peak memory and package size. Repeat on Android. Switch each validated operation at build time and remove the superseded production path. Keep historical measurements and tests. A missing required library must fail the build or launch. A fast isolated loop alone cannot decide the change.
 
