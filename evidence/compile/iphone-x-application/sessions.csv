@@ -1,0 +1,5 @@
+order,version,seconds,frames,frame_p50_ms,frame_p95_ms,frame_p99_ms,simulation_percent,audio_overrun_s,audio_total_s,cpu_percent_of_core,peak_memory_mb
+0,javascript,87,1444,61.41,94.95,106.1,88.3,54.597,96.373,221,288
+1,compiled,76,2093,33.26,50.2,53.72,99.9,0.000,89.179,129,279
+2,compiled,76,2147,33.03,50.16,52.24,100.0,0.000,89.099,125,278
+3,javascript,83,1217,68.4,89.48,97.48,91.6,60.177,96.990,221,288

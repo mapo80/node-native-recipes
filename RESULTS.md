@@ -185,16 +185,17 @@ Three observations from the same application, useful for anyone who embeds a Web
 
 | Where | Node.js without a JIT | Node.js with a JIT | Compiled | Runs of each |
 |---|---:|---:|---:|---:|
-| Apple M2 Pro | 159.4 (158.2 to 165.8) | 6.2 (6.1 to 6.7) | 6.4 (6.3 to 6.5) | 8 |
+| Apple M2 Pro | 161.1 (157.7 to 168.1) | 6.2 (6.1 to 6.5) | 6.3 (6.3 to 7.0) | 8 |
 | Android tablet, fast cores | 989.8 (987.8 to 991.1) | 23.1 (23.1 to 23.1) | 21.6 (21.6 to 21.6) | 4 |
 | Android tablet, slow cores | not run | 55.2 (54.8 to 55.5) | 54.3 (54.2 to 54.3) | 2 and 3 |
 
 | Check | What was verified | What remains |
 |---|---|---|
 | [Same samples](test/compile.test.mjs) | Compiled, with a JIT and without one on macOS arm64 | More inputs |
-| [iOS Simulator](test/compile-simulator.sh) | Same bytes as Node.js on the Mac, iPhone 17 Simulator with iOS 26.2 | Speed and sound on a physical iPhone |
+| [iOS Simulator](test/compile-simulator.sh) | Same bytes as Node.js on the Mac, iPhone 17 Simulator with iOS 26.2 | The example on a physical iPhone. [An application's sessions there](docs/compile.md#in-a-whole-application) are recorded |
 | Android tablet | Same bytes as Node.js on the Mac, Android 10, from the adb shell | Inside an app, with an audio device |
-| iOS device | Links for arm64, iOS 16.4 | Everything else |
+| iOS device | The example links for arm64, iOS 16.4 | Running it there |
+| [Boxed numbers](test/compile-boxes.mjs) | No call of the audio thread can box one, read from the compiler's LLVM text at every build | Other kinds of allocation |
 
 ## Release questions
 

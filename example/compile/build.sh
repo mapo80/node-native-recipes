@@ -32,6 +32,8 @@ cd "$folder"
 [ -z "$triple" ] || export SCRIPTC_TARGET="$triple"
 "$scriptc" build --lib --profile library.json -o "$final/libsynth.a"
 unset SCRIPTC_TARGET
+# No call of the audio thread may put a number in a box: read from the LLVM text beside the archive.
+node "$root/test/compile-boxes.mjs" "$final/library.lib.ll" Synth_command Synth_render
 
 flags=(-O2 -Wall -Wextra host.c "$final/libsynth.a" -o "$final/host")
 case "$target" in

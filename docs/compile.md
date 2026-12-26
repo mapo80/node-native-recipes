@@ -77,13 +77,26 @@ We also compiled the synthesizer of a separate application, several thousand lin
 * An object checked with `satisfies` got an explicit `Record` type, so that its members share one layout.
 * A helper took a boolean instead of an object of several possible types. The first form allocated a small object for each sounding voice in every block.
 
+### Look for hidden allocation
+
+A read such as `data[i] as number` gives a number or nothing in the compiler's eyes, and in library mode the 0.6.0 compiler can allocate a small box for that answer. Written as `data[i]!` the same read is a plain load. JavaScript does the same thing for both, so the web build does not change. Only a type checker and a compiler can tell them apart.
+
+The compiler leaves its LLVM text beside the archive. [compile-boxes.mjs](../test/compile-boxes.mjs) follows the calls from the functions you name and fails if one of them can box a number. The build runs it for the two calls of the audio thread. This is what it said about an earlier version of `Synth.command`, and what it says now:
+
+```text
+Synth_command can box: Synth_command > bytes_idxOr > scr_union_new_f64
+Synth_command never boxes a number
+```
+
+The check covers boxed numbers. Other allocations, such as a new array or object, need their own look.
+
 ## What we measured
 
 Milliseconds of processor time to make one second of sound: median, with the least and the most. Lower is better.
 
 | Where | Node.js without a JIT | Node.js with a JIT | Compiled | Runs of each |
 |---|---:|---:|---:|---:|
-| Apple M2 Pro | 159.4 (158.2 to 165.8) | 6.2 (6.1 to 6.7) | 6.4 (6.3 to 6.5) | 8 |
+| Apple M2 Pro | 161.1 (157.7 to 168.1) | 6.2 (6.1 to 6.5) | 6.3 (6.3 to 7.0) | 8 |
 | Android tablet, fast cores | 989.8 (987.8 to 991.1) | 23.1 (23.1 to 23.1) | 21.6 (21.6 to 21.6) | 4 |
 | Android tablet, slow cores | not run | 55.2 (54.8 to 55.5) | 54.3 (54.2 to 54.3) | 2 and 3 |
 
@@ -94,12 +107,27 @@ Raw samples: [Mac](../evidence/compile/macos-arm64/samples.csv), [tablet](../evi
 
 Each run is a fresh process that plays 20 s of sound once to warm up and once for the figure. The order is A B C C B A, four times on the Mac and twice on the tablet's fast cores. The timed part includes the commands and excludes startup, file access and hashing. All three ways gave the same 1,920,000 samples, byte for byte.
 
+### In a whole application
+
 **The separate application** showed the same pattern on the same Mac: 668.9 ms in Node.js without a JIT, 26.9 with it, 19.2 and 19.1 compiled. These are single runs over 10 s of a recorded session. Over 90 s, eight of its ten output channels were identical. The other two differed in 30 of 33,750 blocks, by at most 7.5e-9 with samples between −1 and 1. We have not traced that difference. The compiled code gave the same bytes on the Mac, in the iOS Simulator and on the tablet. There it took 94.3 ms on the fast cores, against 110.9 in Node.js with a JIT, and 252.8 against 324.9 on the slow ones (five runs each).
+
+It then replaced its JavaScript `AudioWorklet` with the compiled library in its iOS app and played the same session on a **physical iPhone X** (2017, iOS 16.7). Everything else stayed the same. The rows are in the order they ran.
+
+| Session | Frames per second | Frame interval p95 | Simulation speed | Audio past its deadline | Processor, percent of one core |
+|---|---:|---:|---:|---:|---:|
+| JavaScript | 16.6 | 95.0 ms | 88% | 54.6 of 96.4 s | 221 |
+| Compiled | 27.5 | 50.2 ms | 100% | 0 of 89.2 s | 129 |
+| Compiled | 28.2 | 50.2 ms | 100% | 0 of 89.1 s | 125 |
+| JavaScript | 14.7 | 89.5 ms | 92% | 60.2 of 97.0 s | 221 |
+
+The audio engine alone had kept one of the phone's two fast cores busy. "Past its deadline" sums the time by which audio callbacks overran their buffer. [Raw values](../evidence/compile/iphone-x-application/sessions.csv)
+
+**The same method for decision code.** The application steers eight simulated opponents with about 15,000 statements of TypeScript. 96% compiled at once and about ten causes covered the rest. On a Mac the compiled version made the same 462,600 decisions bit for bit over 57,825 steps. One step took 26 to 40 µs, against 0.9 to 1.6 ms in Node.js without a JIT and 23 to 38 µs with it. This part has not been measured on a phone yet.
 
 ## Limits
 
-* **No physical iPhone has run this.** The simulator uses the Mac's processor. The figures without a JIT come from processes started with `--jitless` on a Mac and on an Android tablet.
-* **With a JIT there is little to win in the loop itself.** Reasons to compile there are a thread without JavaScript and steadier memory. Measure your own case.
+* **The example itself has not run on a physical iPhone.** The simulator uses the Mac's processor. The figures without a JIT come from processes started with `--jitless` on a Mac and on an Android tablet.
+* **With a JIT there is little to win in the loop itself.** The decision code above was 5 to 15% slower compiled than in V8 on the Mac. Reasons to compile there are a thread without JavaScript and steadier memory. Measure your own case.
 * **The compiler is young.** Its public repository was created in July 2026. Pin the exact version, keep the lock file and keep the JavaScript path working, so that you can go back.
 * **Floating point needs a test.** In [math.ts](../example/compile/math.ts) ten functions of `Math` gave the same bits in Node.js and in the compiled program on the Mac. The application above shows that a larger program can still differ. Compare on every target.
 * **Read the clock with care.** On a busy machine the longest block by the wall clock measures the scheduler. The host reports processor time of its own thread.

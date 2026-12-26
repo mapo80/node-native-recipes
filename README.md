@@ -155,7 +155,7 @@ These builds need no Node.js runtime build either. [The recipe](docs/compile.md#
 | iOS device arm64 | `./example/compile/build.sh ios` | Linked only |
 | Android arm64-v8a | `./example/compile/build.sh android` | Built and run on a tablet, same samples as Node.js |
 
-Without a JIT, the compiled example needs 25 times less processor time on a Mac and 46 times less on that tablet. With a JIT there is no difference worth the trouble. [Figures and limits](docs/compile.md#what-we-measured)
+Without a JIT, the compiled example needs 25 times less processor time on a Mac and 46 times less on that tablet. With a JIT there is no difference worth the trouble. In a separate iOS app on a physical iPhone X, compiling the audio engine this way raised whole sessions from about 16 to 28 frames per second and removed every audio callback that ran past its deadline. [Figures and limits](docs/compile.md#what-we-measured)
 
 ## What we measured
 

@@ -124,8 +124,8 @@ export class Synth {
   command(data: Float32Array, count: number): void {
     for (let c = 0; c < count; c++) {
       const o = c * STRIDE;
-      const voice = this.voices[data[o] as number];
-      if (voice) voice.start(data[o + 1] as number, data[o + 2] as number, data[o + 3] as number, data[o + 4] as number, data[o + 5] as number);
+      const voice = this.voices[data[o]!];
+      if (voice) voice.start(data[o + 1]!, data[o + 2]!, data[o + 3]!, data[o + 4]!, data[o + 5]!);
     }
   }
 
