@@ -1,0 +1,8 @@
+way,wrong_pixels,pixels_written_about
+six small textures in turn,1344564,7050000
+six in turn with flush after each,964255,7050000
+six in turn with finish after each,0,7050000
+sixty-four in turn,0,7050000
+a new texture for each upload,0,7050000
+new storage each time with texImage2D,0,7050000
+straight into the large texture,0,7050000

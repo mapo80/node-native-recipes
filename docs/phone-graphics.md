@@ -18,7 +18,7 @@ This page is for an app that embeds Node.js and draws a 3D scene itself, without
 | Android: WebGPU over Vulkan is slow on older hardware | [Try the system's OpenGL ES](#android-try-the-systems-opengl-es) |
 | Android: the GPU hangs, or a simple 2D pass takes hundreds of milliseconds | [Avoid storage buffers](#android-avoid-storage-buffers-in-a-2d-pass) |
 | Android on a Mali: a part of a shader that hardly ever runs costs a lot | [Keep the program under 32 registers](#android-keep-a-mali-program-under-32-registers) |
-| Android on an Adreno: single frames stand for about 20 ms when new text appears | [Upload through a small texture](#android-upload-through-a-small-texture) |
+| Android: single frames stand for about 20 ms when new text appears | [Upload through a small texture](#android-upload-through-a-small-texture) |
 | Android: single frames of about 100 ms, and collections in the log | [Let V8's old space grow](#android-let-v8s-old-space-grow) |
 | Android: the JavaScript thread spends its time inside GL calls | [Play the calls on a second thread](#android-play-gl-calls-on-a-second-thread) |
 | A shader links on one phone and not on another | [Count one vertex attribute less](#android-count-one-vertex-attribute-less) |
@@ -180,9 +180,24 @@ We switched between three ways every three seconds within one session:
 | Through a pixel buffer | 46 in 1,456 frames |
 | Into a small texture, then copied into place by the GPU | **0 in 1,467 frames** |
 
-[Raw values](../evidence/phone-graphics/android-uploads.csv). Use several small textures in turn, so that you never write into one that is still being read. Attach it to a framebuffer and copy with [`copyTexSubImage2D`](https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glCopyTexSubImage2D.xhtml).
+[Raw values](../evidence/phone-graphics/android-uploads.csv). Attach the small texture to a framebuffer and copy with [`copyTexSubImage2D`](https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glCopyTexSubImage2D.xhtml).
 
-**Do not use our version of this on a Mali yet.** On the Mali-G51 tablet the same code drew garbled text and icons. We suspect that the driver copied from a small texture after it had already been written again. We have taken the change back until we understand it. Our first check had missed the fault: it read every upload back at once, 2,934 of them without a wrong byte, and reading back forces the driver to finish its work in order. **Look at the real screen as well**, on every GPU family you support.
+**Do not write into a small texture again.** Our first version used six of them in turn. It was right on the Adreno and drew garbled text on the Mali-G51: the driver wrote the new content while the GPU still had to copy the old. We compared several ways on the tablet, one session each, and read the large texture back only seconds later:
+
+| Way of writing | Wrong pixels of about 7 million |
+|---|---:|
+| Six small textures in turn | 1,344,564 |
+| The same, with `flush` after each | 964,255 |
+| The same, with `finish` after each | 0 |
+| New storage each time with `texImage2D` | 0 |
+| A new texture for each upload | 0 |
+| Straight into the large texture | 0 |
+
+[Raw values](../evidence/phone-graphics/mali-upload-ways.csv)
+
+We now make one texture for everything that a page brings, write it once, copy from it, and let it go when the next page comes. On the phone none of 1,045 uploads then held the thread, and no pixel was wrong on either device.
+
+Our first check had missed the fault. It read every upload back at once and found no wrong byte, because reading back forces the driver to finish its work in order. **Read back late, and look at the real screen** on every GPU family you support.
 
 ## Android: let V8's old space grow
 
