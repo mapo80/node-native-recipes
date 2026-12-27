@@ -1,0 +1,13 @@
+device,version,measure,values
+tablet,native,title to scene s,13.20 13.46 13.20
+tablet,WebAssembly,title to scene s,14.73 14.99 15.09
+phone,native,title to scene s,8.50 11.31 11.66
+phone,WebAssembly,title to scene s,9.43 11.79 11.42
+tablet,native,title visible s (mean),1.50
+tablet,WebAssembly,title visible s (mean),2.00
+phone,native,title visible s (mean),1.55
+phone,WebAssembly,title visible s (mean),2.13
+tablet,native,V8 helper threads processor s (mean),12.5
+tablet,WebAssembly,V8 helper threads processor s (mean),22.5
+phone,native,V8 helper threads processor s (mean),9.5
+phone,WebAssembly,V8 helper threads processor s (mean),18.2

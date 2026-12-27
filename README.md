@@ -10,6 +10,7 @@
 | [Runnable example](example/shared/worker.mjs) | A browser page, a macOS process, an Android Activity and an iOS app running the same worker. Native hosts also run a small C extension. |
 | [Cross-platform image add-on](docs/image.md) | One C++17 source with a Node-API binding, a JavaScript version with identical output, and builds for macOS, Windows, Linux, Android and iOS |
 | [TypeScript compiled ahead of time](docs/compile.md) | One TypeScript synthesizer that runs in Node.js and, as a native library without a JIT, on macOS, in the iOS Simulator and on an Android tablet. Linked for iOS devices |
+| [WebAssembly modules as native libraries](docs/wasm.md) | Faster cold starts on two Android devices with the same module, and how to check that its results stay the same |
 | [iOS runtime settings](docs/ios-runtime.md) | Two settings that mattered on a physical iPhone: V8's young generation in lite mode and the priority of a busy audio worker |
 | [Graphics on phones](docs/phone-graphics.md) | What limited a 3D app on three physical devices: a window setting on iOS, empty interface layers, the choice of graphics backend on Android, and how to compare versions on a warm phone |
 | [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
