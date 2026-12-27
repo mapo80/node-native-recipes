@@ -1,0 +1,4 @@
+row,drawable_taken,frames_per_second,frames_shown_a_refresh_late_percent,battery_start_c,battery_end_c
+1,before the work,52.4,15,41.1,41.6
+2,before the work (second time),51.6,16,41.1,41.6
+3,just before the window's pass,58.0,3,41.1,41.6

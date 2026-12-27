@@ -13,6 +13,7 @@ This page is for an app that embeds Node.js and draws a 3D scene itself, without
 | If you see this | Look here |
 |---|---|
 | iOS: the CPU and the GPU both have time to spare, and frames still take two refreshes | [Keep the window's layer framebufferOnly](#ios-keep-the-windows-layer-framebufferonly) |
+| iOS: a hot phone falls to exactly 40 frames per second and stays there | [Break the drawable lock](#break-the-drawable-lock) |
 | The interface over your 3D scene costs as much as the scene | [Do not blend empty layers](#do-not-blend-empty-layers) |
 | Android: WebGPU over Vulkan is slow on older hardware | [Try the system's OpenGL ES](#android-try-the-systems-opengl-es) |
 | Android: the GPU hangs, or a simple 2D pass takes hundreds of milliseconds | [Avoid storage buffers](#android-avoid-storage-buffers-in-a-2d-pass) |
@@ -51,6 +52,21 @@ With the property off, a late frame waited 22.5 ms for its drawable instead of 4
 * **For a screenshot,** draw that one frame into a texture of your own.
 * **Keep three drawables.** With two, the CPU and the GPU could no longer overlap.
 
+### Break the drawable lock
+
+The layer has three drawables. If you take the next one before the work of a frame begins, you hold it through the CPU work, the GPU work and the display. That is the quickest way to the screen while every frame is in time. When one frame is late, all three can be in use at once. The app then falls into a rhythm of two frames in three refreshes, exactly 40 frames per second at 60 Hz, although the CPU and the GPU would each fit. It stays there until something breaks the rhythm.
+
+We switched between the two ways every 5 seconds within one session, at 41 °C:
+
+| Drawable taken | Frames per second | Frames a refresh late | Start of frame to screen, cool phone |
+|---|---:|---:|---:|
+| Before the work | 52.4 and 51.6 | 15 and 16% | 33 to 35 ms |
+| Just before the window's pass | 58.0 | 3% | 46.9 ms |
+
+[Raw values](../evidence/phone-graphics/ios-drawable-lock.csv). On a phone at 40 °C or less both ways held 59.5 to 59.9.
+
+So use both. Take the drawable early while frames are in time. When the wait for it lasts most of a refresh for about a quarter of a second, take it late for a few seconds, then try early again. Frames that your app leaves out on purpose, for example during loading, must not count as late.
+
 ### Do not judge by GPU milliseconds alone
 
 The phone raises its GPU clock when there is more to do. We added a constant pass that takes 1.9 ms by itself. The total rose by only 0.3 ms, and the scene's own pass became faster with the same content, from 7.8 to 6.9 ms. So a saving in GPU work may not show up in milliseconds per frame. Count the frames that miss their refresh. To compare the amount of work, add the same constant pass to both versions and divide by its time.
@@ -67,7 +83,7 @@ The same build then played three whole sessions, three seconds apart.
 
 [Raw values](../evidence/phone-graphics/ios-heat.csv). The app limits itself to 30 frames per second when it falls behind, which is part of the drop in sessions 2 and 3.
 
-The main thread needed 8.1 ms for a median frame in the first session and 12.0 ms when hot, for the same content. **This application does not hold 60 on a hot iPhone X yet.** One cool run would have hidden that.
+The main thread needed 8.1 ms for a median frame in the first session and 12.0 ms when hot, for the same content. These sessions came before the change described in [the drawable lock](#break-the-drawable-lock). **This application does not hold 60 on a hot iPhone X yet.** One cool run would have hidden that.
 
 ## Do not blend empty layers
 
