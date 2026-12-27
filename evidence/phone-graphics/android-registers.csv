@@ -1,0 +1,5 @@
+order,version,frames_per_second,interval_p50_ms,interval_p95_ms,interval_p99_ms,frames_over_50_ms
+1,with,27.0,33.3,50.0,50.2,242
+2,without,22.0,50.0,50.7,66.7,647
+3,without,22.1,50.0,51.1,66.7,657
+4,with,25.9,33.4,50.0,50.3,325

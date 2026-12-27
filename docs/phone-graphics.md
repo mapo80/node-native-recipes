@@ -17,6 +17,9 @@ This page is for an app that embeds Node.js and draws a 3D scene itself, without
 | The interface over your 3D scene costs as much as the scene | [Do not blend empty layers](#do-not-blend-empty-layers) |
 | Android: WebGPU over Vulkan is slow on older hardware | [Try the system's OpenGL ES](#android-try-the-systems-opengl-es) |
 | Android: the GPU hangs, or a simple 2D pass takes hundreds of milliseconds | [Avoid storage buffers](#android-avoid-storage-buffers-in-a-2d-pass) |
+| Android on a Mali: a part of a shader that hardly ever runs costs a lot | [Keep the program under 32 registers](#android-keep-a-mali-program-under-32-registers) |
+| Android: single frames stand for about 20 ms when new text appears | [Upload through a small texture](#android-upload-through-a-small-texture) |
+| Android: single frames of about 100 ms, and collections in the log | [Let V8's old space grow](#android-let-v8s-old-space-grow) |
 | Android: the JavaScript thread spends its time inside GL calls | [Play the calls on a second thread](#android-play-gl-calls-on-a-second-thread) |
 | A shader links on one phone and not on another | [Count one vertex attribute less](#android-count-one-vertex-attribute-less) |
 
@@ -143,6 +146,52 @@ These measurements used Dawn over Vulkan, before the change of backend above. We
 
 OpenGL ES 3.0 promises at least 16 vertex attributes. An emulator with exactly 16 refused to link a program that used all of them together with `gl_VertexID`. With 15 it linked. If you read `gl_VertexID` or `gl_InstanceID`, leave one free and test on a device that offers the minimum.
 
+## Android: keep a Mali program under 32 registers
+
+A Mali-G51 has two modes for a shader program. If the program holds 32 registers or fewer at once, the GPU runs twice as many pixels side by side. The compiler picks the mode for the whole program, and it counts branches that are never taken.
+
+The scenery shader here read a soft shadow with five samples while it was already holding the normal, the view direction and the color. That pushed it into the slow mode. The sign to look for: leaving out a part that hardly ever runs saves far more than it can cost. The shadow covered one pixel in a hundred, and leaving it out saved 8.9 of 40 ms.
+
+What helped, with as much arithmetic as before:
+
+* Compute first what depends only on the pixel's position, such as shadow and distance fog. Keep one number of each. Only then load normals and colors.
+* Put work that only some surfaces need behind the choice for that surface, together with its inputs.
+
+Whole sessions on the tablet, in the order with, without, without, with:
+
+| | With | Without | Without | With |
+|---|---:|---:|---:|---:|
+| Frames per second | 27.0 | 22.0 | 22.1 | 25.9 |
+| Frames over 50 ms, of some 2,000 | 242 | 647 | 657 | 325 |
+
+[Raw values](../evidence/phone-graphics/android-registers.csv). Five of six fixed moments gave the same bytes on the tablet. In the sixth, 173 of 2.3 million pixels differed, because the compiler rounded the position of a vertex differently. The Adreno phone ran at 59 to 60 with and without the change, and had fewer late frames with it.
+
+You can count without a device. Mesa's free [Panfrost](https://docs.mesa3d.org/drivers/panfrost.html) driver contains a Bifrost compiler that prints the number of threads for a GLSL program. It is not the driver on the device, so use it for the mode and for a ranking, not for milliseconds. Half-precision colors, flat varyings and half-precision samplers brought nothing worth their price here.
+
+## Android: upload through a small texture
+
+New glyphs were written with `texSubImage2D` straight into a large texture, 3072 x 4096, that earlier frames were still reading. On the Adreno phone the driver then held the graphics thread for a median of 23 ms.
+
+We switched between three ways every three seconds within one session:
+
+| Way | Uploads that stood |
+|---|---:|
+| Straight into the large texture | 42 in 1,419 frames |
+| Through a pixel buffer | 46 in 1,456 frames |
+| Into a small texture, then copied into place by the GPU | **0 in 1,467 frames** |
+
+[Raw values](../evidence/phone-graphics/android-uploads.csv). Use several small textures in turn, so that you never write into one that is still being read. Attach it to a framebuffer and copy with [`copyTexSubImage2D`](https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glCopyTexSubImage2D.xhtml). On the tablet we read 2,934 uploads back and no byte differed.
+
+## Android: let V8's old space grow
+
+By default V8 let the old space of this program grow by about a tenth before it collected all of it. The program filled it with 0.4 MB per second. Each of two sessions on the Adreno phone had two full collections, of 97, 99, 103 and 23 ms, on the JavaScript thread.
+
+```sh
+node --heap-growing-percent=100 main.mjs
+```
+
+With this flag the three sessions we then ran back to back on the tablet had no full collection while the user was playing. They happened during loading instead. The heap on the phone grew from 59 to 90 MB, and the peak of the whole program from 553 to 586 MB. This is an internal V8 flag: check it again with every Node.js upgrade.
+
 ## Android: play GL calls on a second thread
 
 A driver can spend long inside each GL call. If those calls run on the JavaScript thread, your program waits. The alternative is to write the calls into a ring buffer and let a native thread, which owns the EGL context, play them.
@@ -154,7 +203,7 @@ A driver can spend long inside each GL call. If those calls run on the JavaScrip
 
 [Raw values](../evidence/phone-graphics/android-gl-thread.csv). Runs of about 46 s, in the order second, JavaScript, JavaScript, second.
 
-It helped the phone and **not the tablet**. There the slowest frames became slower: the 95th percentile rose from about 70 to 96 ms. The tablet is limited by its GPU, and a thread does not make a GPU faster. This part is recent and has had less testing than the rest of this page.
+In this first version it helped the phone and **not the tablet**. There the slowest frames became slower: the 95th percentile rose from about 70 to 96 ms. After changes to how the thread starts, whole sessions on the tablet gave 22.4 and 21.4 fps with the thread, against 20.3 and 20.4 without it. The tablet is limited by its GPU, and a thread does not make a GPU faster. This part is recent and has had less testing than the rest of this page.
 
 * Calls that return a value must wait for the ring to empty. Cache limits, uniform locations and similar answers at startup, and avoid `getError` in a frame.
 * Copy typed arrays into the ring. JavaScript may change them before they are played.
