@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Mobile](mobile.md) · [iOS runtime settings](ios-runtime.md) · [Metal shaders](metal.md) · [Field notes](case-study.md)
 
-This page is for an app that embeds Node.js and draws a 3D scene itself, without a web view. The findings come from a separate application that uses the three.js `WebGPURenderer`, on three physical devices. Its source is not in this repository, so the figures here cannot be recomputed from it. The raw values are in [evidence/phone-graphics](../evidence/phone-graphics).
+This page is for an app that embeds Node.js and draws a 3D scene itself, without a web view. The findings come from a separate application that uses the three.js `WebGPURenderer`, on physical devices. Its source is not in this repository, so the figures here cannot be recomputed from it. The raw values are in [evidence/phone-graphics](../evidence/phone-graphics).
 
 | Device | Graphics | System |
 |---|---|---|
@@ -22,6 +22,7 @@ This page is for an app that embeds Node.js and draws a 3D scene itself, without
 | Android: single frames of about 100 ms, and collections in the log | [Let V8's old space grow](#android-let-v8s-old-space-grow) |
 | Android: the JavaScript thread spends its time inside GL calls | [Play the calls on a second thread](#android-play-gl-calls-on-a-second-thread) |
 | A shader links on one phone and not on another | [Count one vertex attribute less](#android-count-one-vertex-attribute-less) |
+| Android: two eyes in one pass draw nothing on an Adreno, with no GL error | [Keep both depth layers attached](#android-two-eyes-in-one-pass-keep-both-depth-layers-attached) |
 
 ## iOS: keep the window's layer framebufferOnly
 
@@ -225,6 +226,30 @@ In this first version it helped the phone and **not the tablet**. There the slow
 * Calls that return a value must wait for the ring to empty. Cache limits, uniform locations and similar answers at startup, and avoid `getError` in a frame.
 * Copy typed arrays into the ring. JavaScript may change them before they are played.
 * Limit how many frames may be queued. A long queue looks smooth and reacts late.
+
+## Android: two eyes in one pass, keep both depth layers attached
+
+A headset wants the scene twice. With `GL_OVR_multiview2` one draw reaches both layers of a texture array. three.js 0.187 supports this in the WebGL 2 backend of its `WebGPURenderer`: a render target with `multiview: true` and an `ArrayCamera` whose `isMultiViewCamera` is set. We drew the application's own scene that way into a target of two layers of 1680 x 1760, outside WebXR.
+
+| Device | What was seen |
+|---|---|
+| Tablet, Mali-G51 | Both eyes right |
+| Phone, Adreno 540 | An empty picture. `glGetError` stayed at 0 after every draw. **The app reported 52 frames per second** |
+
+The recorded calls showed the reason. At the start of a pass the backend attaches both layers of the depth with `framebufferTextureMultisampleMultiviewOVR`. Then it calls `framebufferTextureLayer` on the depth attachment with layer 0, because `_isRenderCameraDepthArray` is true for any array camera. That path is meant for cameras drawn one after the other. Color then has two views and depth one, and the [extension](https://registry.khronos.org/OpenGL/extensions/OVR/OVR_multiview.txt) calls such a framebuffer incomplete. The Mali driver drew all the same.
+
+```js
+// After renderer.init(), on the WebGL 2 backend
+const { backend } = renderer, own = backend._isRenderCameraDepthArray;
+backend._isRenderCameraDepthArray = (context) => (context.camera?.isMultiViewCamera ? false : own.call(backend, context));
+```
+
+With this the Adreno drew both eyes. The development branch, 0.188, had the same condition on 28 December 2026. `_isRenderCameraDepthArray` is a private name, so look for it again after an update.
+
+* **Check the picture, not the counter.** We measured an empty frame for a while and liked the result. The size of the PNG gave it away: 19 KB instead of more than 200.
+* **Ask `glCheckFramebufferStatus`** once after the first pass. `glGetError` did not help here. We did not make this check at the time, so the incomplete status is our reading of the calls and the specification.
+* **Look for a second shadow map.** three.js updates it once per frame and camera object. If you draw it before the scene with one camera and the scene with another, it is drawn again in the middle of the scene's pass.
+* **Not tried on a headset.** Headsets of today have GPUs of the Adreno family, but newer ones.
 
 ## Compare two versions fairly
 
