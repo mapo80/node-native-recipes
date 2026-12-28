@@ -13,6 +13,7 @@
 | [WebAssembly modules as native libraries](docs/wasm.md) | Faster cold starts on two Android devices with the same module, and how to check that its results stay the same |
 | [iOS runtime settings](docs/ios-runtime.md) | Two settings that mattered on a physical iPhone: V8's young generation in lite mode and the priority of a busy audio worker |
 | [Graphics on phones](docs/phone-graphics.md) | What limited a 3D app on three physical devices: a window setting on iOS, empty interface layers, the choice of graphics backend on Android, and how to compare versions on a warm phone |
+| [OpenXR on Android](docs/openxr.md) | An OpenXR session on OpenGL ES whose scene comes from Node.js on another thread, two ways to hand it over with frame times from a phone, and a runtime to try it without a headset. Not run on a headset |
 | [Measurements](docs/performance.md) | Raw observations, code to recompute the report and two sessions per environment |
 | [Graphics case study](docs/case-study.md) | Architecture and measured results from a separate application. Its renderer, content and image code are not part of this repository. The image add-on here was written separately. |
 
@@ -131,7 +132,7 @@ Commands below assume Bash on Apple silicon and the tools listed on each platfor
 | [iOS Simulator arm64](docs/mobile.md#ios) | `./build.sh ios-simulator` | `./example/ios.sh ios-simulator && ./test/ios-simulator.sh` | iPhone 17 Simulator |
 | [iOS device arm64](docs/mobile.md#ios) | `./build.sh ios` | `./example/ios.sh ios` | Link and binary layout only |
 
-The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows has no measured results here. Physical devices appear only with the separate application: [comparisons](RESULTS.md#application-comparisons), [compiled TypeScript](docs/compile.md#in-a-whole-application), [iOS runtime settings](docs/ios-runtime.md) and [graphics on phones](docs/phone-graphics.md). To try the sample on your own iPhone, [sign and install it](docs/mobile.md#install-on-your-own-iphone).
+The counter was compiled against existing builds of the pinned runtime. The [test record](RESULTS.md) distinguishes these live runs, patch checks, fixture replays and pending clean builds. Windows has no measured results here. The [OpenXR example](docs/openxr.md) ran on a phone. Other physical devices appear only with the separate application: [comparisons](RESULTS.md#application-comparisons), [compiled TypeScript](docs/compile.md#in-a-whole-application), [iOS runtime settings](docs/ios-runtime.md) and [graphics on phones](docs/phone-graphics.md). To try the sample on your own iPhone, [sign and install it](docs/mobile.md#install-on-your-own-iphone).
 
 ### Image add-on
 

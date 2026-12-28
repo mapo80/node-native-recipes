@@ -26,6 +26,12 @@ The Linux container uses the [official Node.js image](https://github.com/nodejs/
 
 The synthesizer in `example/compile`, its host, build files and tests are original work under the Apache License 2.0. npm downloads the [scriptc](https://github.com/vercel-labs/scriptc) compiler and its runtime packs, version 0.6.0, under the [Apache License 2.0](https://github.com/vercel-labs/scriptc/blob/main/LICENSE). They are not part of this repository. Each compiled library contains parts of that runtime, which itself includes third-party code. The license texts are in `artifacts/licenses` of each installed `@scriptc/runtime-*` package. Keep those that apply with a program you distribute. The Android target uses [zig](https://github.com/ziglang/zig/blob/master/LICENSE), which is MIT licensed.
 
+## OpenXR example
+
+The app, the broker, the stand-in runtime and the scripts in `example/openxr` are original work under the Apache License 2.0. The build downloads [Khronos' OpenXR loader for Android 1.1.65](https://github.com/KhronosGroup/OpenXR-SDK-Source/releases/tag/release-1.1.65), checks its digest and puts its library into the example package. The loader and the headers are under the [Apache License 2.0](https://github.com/KhronosGroup/OpenXR-SDK-Source/blob/release-1.1.65/LICENSE), the headers also under the MIT license. Its archive carries the license text in `META-INF`. Keep it with a package you distribute.
+
+[The patch for Monado](example/openxr/emulator/monado-25.1.0.patch) changes files of [Monado 25.1.0](https://gitlab.freedesktop.org/monado/monado/-/tree/v25.1.0), under the [Boost Software License 1.0](https://gitlab.freedesktop.org/monado/monado/-/blob/v25.1.0/LICENSES/BSL-1.0.txt). [The patch for hello_xr](example/openxr/emulator/hello_xr-1.1.65.patch) changes files of the OpenXR SDK, under the Apache License 2.0. Neither program is part of this repository.
+
 ## Mobile patches
 
 The iOS series is adapted from [fogtape/nodejs-mobile, revision fd52c3a94792bb83846ad1d89587a9dd8199d09f](https://github.com/fogtape/nodejs-mobile/tree/fd52c3a94792bb83846ad1d89587a9dd8199d09f/patches), branch recipe-v26 for Node 26.12.1. The files retain their author credits and MIT notice references. They select the iOS changes for this Node release. See the [upstream license](https://github.com/fogtape/nodejs-mobile/blob/fd52c3a94792bb83846ad1d89587a9dd8199d09f/LICENSE) and the Node.js license above.

@@ -1,0 +1,11 @@
+<!-- A stand-in for a runtime, for measuring on a phone. It is not conformant and says so in its name. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.example.xrstandin" android:versionCode="1" android:versionName="1">
+ <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+ <application android:allowBackup="false" android:extractNativeLibs="true" android:label="OpenXR stand-in (test)">
+  <service android:name=".Marker" android:exported="true">
+   <meta-data android:name="org.khronos.openxr.OpenXRRuntime.SoFilename" android:value="libstandin.so"/>
+   <meta-data android:name="org.khronos.openxr.OpenXRRuntime.MajorVersion" android:value="1"/>
+   <intent-filter><action android:name="org.khronos.openxr.OpenXRRuntimeService"/></intent-filter>
+  </service>
+ </application>
+</manifest>

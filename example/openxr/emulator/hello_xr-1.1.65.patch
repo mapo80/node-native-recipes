@@ -1,0 +1,42 @@
+--- a/src/tests/hello_xr/graphicsplugin_opengles.cpp
++++ b/src/tests/hello_xr/graphicsplugin_opengles.cpp
+@@ -29,7 +29,7 @@
+ namespace {
+ 
+ // The version statement has come on first line.
+-static const char* VertexShaderGlsl = R"_(#version 310 es
++static const char* VertexShaderGlsl = R"_(#version 300 es
+ 
+     in vec3 VertexPos;
+     in vec3 VertexColor;
+@@ -45,7 +45,7 @@
+     )_";
+ 
+ // The version statement has come on first line.
+-static const char* FragmentShaderGlsl = R"_(#version 310 es
++static const char* FragmentShaderGlsl = R"_(#version 300 es
+ 
+     in lowp vec3 PSVertexColor;
+     out lowp vec4 FragColor;
+@@ -132,8 +132,8 @@
+         m_graphicsBinding.context = window.context.ctx;
+ #endif
+ 
+-        glEnable(GL_DEBUG_OUTPUT);
+-        glDebugMessageCallback(
++        if (major * 10 + minor >= 32) glEnable(GL_DEBUG_OUTPUT);
++        if (major * 10 + minor >= 32) glDebugMessageCallback(
+             [](GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message,
+                const void* userParam) {
+                 ((OpenGLESGraphicsPlugin*)userParam)->DebugMessageCallback(source, type, id, severity, length, message);
+--- a/src/tests/hello_xr/main.cpp
++++ b/src/tests/hello_xr/main.cpp
+@@ -268,7 +268,7 @@
+                 // If the timeout is negative, waits indefinitely until an event appears.
+                 const int timeoutMilliseconds =
+                     (!appState.Resumed && !program->IsSessionRunning() && app->destroyRequested == 0) ? -1 : 0;
+-                if (ALooper_pollAll(timeoutMilliseconds, nullptr, &events, (void**)&source) < 0) {
++                if (ALooper_pollOnce(timeoutMilliseconds, nullptr, &events, (void**)&source) < 0) {
+                     break;
+                 }
+ 

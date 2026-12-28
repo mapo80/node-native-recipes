@@ -102,7 +102,7 @@ JOBS=4 ./build.sh ios
 
 [The iOS build](../runtime/ios.sh) links Node and its dependencies into a dynamic framework and exports a limited symbol set. [The sample](../example/ios.sh) builds a separate framework for the extension, sets the run path and checks the SDK platform. For a larger C++ library, [the image add-on](image.md#ios) builds one framework per SDK with CMake. The iPhoneOS output in `.build/ios/Worker.app` has no device provisioning or distribution signature. It requires your own identifiers, signing identity, provisioning and install process.
 
-Before you tune anything else on a phone, read [two runtime settings that mattered on a physical iPhone](ios-runtime.md). If your app draws with the GPU, continue with [graphics on phones](phone-graphics.md).
+Before you tune anything else on a phone, read [two runtime settings that mattered on a physical iPhone](ios-runtime.md). If your app draws with the GPU, continue with [graphics on phones](phone-graphics.md). For a headset, see [OpenXR on Android](openxr.md).
 
 ### Install on your own iPhone
 

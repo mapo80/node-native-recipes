@@ -1,0 +1,26 @@
+--- a/src/xrt/compositor/client/comp_gl_eglimage_swapchain.c
++++ b/src/xrt/compositor/client/comp_gl_eglimage_swapchain.c
+@@ -259,6 +259,13 @@
+ 			attrs[5] = EGL_GL_COLORSPACE_SRGB_KHR;
+ 		}
+ 
++		// ANGLE has no EGL_EXT_protected_content and refuses the question itself: ask only when it matters
++		if (!(desc.usage & AHARDWAREBUFFER_USAGE_PROTECTED_CONTENT)) {
++			attrs[2] = attrs[4];
++			attrs[3] = attrs[5];
++			attrs[4] = EGL_NONE;
++		}
++
+ 		EGLenum source = EGL_NATIVE_BUFFER_ANDROID;
+ #elif defined(XRT_GRAPHICS_BUFFER_HANDLE_IS_FD)
+ 		EGLint attrs[] = {EGL_IMAGE_PRESERVED_KHR,
+--- a/src/xrt/auxiliary/android/org.freedesktop.monado.auxiliary.hpp
++++ b/src/xrt/auxiliary/android/org.freedesktop.monado.auxiliary.hpp
+@@ -10,6 +10,7 @@
+ 
+ #pragma once
+ 
++#include <vector>
+ #include "wrap/ObjectWrapperBase.h"
+ 
+ namespace wrap {
