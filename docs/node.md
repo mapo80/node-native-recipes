@@ -48,6 +48,7 @@ The exact common flags are in [without.txt](../runtime/without.txt). Audit the f
 | `--without-sqlite`, `--without-ffi`, `--without-lief` | Native features some dependencies expect are removed | Exercise storage, FFI and executable packaging explicitly. |
 | `--v8-disable-temporal-support` | Temporal support disabled | Audit date and time handling. |
 | [Android-specific flags](../runtime/android.sh) | Shared library, cross-build for arm64, OpenSSL assembly disabled | Package the matching C++ runtime. Test on the oldest supported API level. |
+| [Small Android target](small-android.md) | One 32 MB library with only `node::Start` and Node-API visible, no collation, no brotli or zstd encoder | Read what it cannot do. Measure on your device. |
 | [iOS-specific flags](../runtime/ios.sh) | JIT-less V8 lite mode, no Maglev or TurboFan, no startup snapshot, Node code cache or single-executable support | Check startup costs and dependencies on native WebAssembly. [Give V8 a normal young generation](ios-runtime.md#give-v8-a-normal-young-generation). |
 
 The browser uses none of these switches. This is a downstream recipe. Consult upstream [platform support](https://github.com/nodejs/node/blob/v26.15.1/BUILDING.md) for the distinction between an official Node target and a downstream port.

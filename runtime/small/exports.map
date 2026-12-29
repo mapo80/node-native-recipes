@@ -1,0 +1,6 @@
+/* The only names a host and its add-ons ask of libnode.so: the entry point and Node-API. A visible name is kept with all it reaches.
+   With V8's and Node's own names hidden, the linker can drop what nothing calls. */
+{
+  global: _ZN4node5StartEiPPc; napi_*; node_api_*;
+  local: *;
+};

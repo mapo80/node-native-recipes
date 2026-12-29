@@ -4,7 +4,7 @@ Copyright 2026 mapo80
 
 Original scripts, examples, tests and documentation are licensed under the [Apache License, Version 2.0](LICENSE). See [the full terms](https://www.apache.org/licenses/LICENSE-2.0). Third-party code, including changes adapted from upstream patches and embedded upstream source fragments, retains its applicable notices and licenses.
 
-This is an independent project. The upstream maintainers listed below have provided software, patches and documentation. No endorsement is implied. This repository distributes source recipes, a small example and measurement records. The Node runtime, SDKs and native toolchains are built or acquired locally.
+This is an independent project. The upstream maintainers listed below have provided software, patches and documentation. No endorsement is implied. This repository distributes source recipes, a small example and measurement records. SDKs and native toolchains are acquired locally. The Node runtime is built locally, or taken from [the releases](https://github.com/mapo80/node-native-recipes/releases) for the small Android target.
 
 ## Node.js
 
@@ -53,8 +53,14 @@ The iOS series is adapted from [fogtape/nodejs-mobile, revision fd52c3a94792bb83
 
 [Android patch 01](runtime/patches/android/01-no-trap-handler.patch) follows the [Termux Node.js trap-handler patch at 19073550ff5dea330abb1dc9b58c74d464d2f7e0](https://github.com/termux/termux-packages/blob/19073550ff5dea330abb1dc9b58c74d464d2f7e0/packages/nodejs/deps-v8-src-trap-handler-trap-handler.h.patch). [Termux's license for package patches](https://github.com/termux/termux-packages/blob/19073550ff5dea330abb1dc9b58c74d464d2f7e0/LICENSE.md) points to the license of the package. Node.js is MIT licensed. [Android patch 02](runtime/patches/android/02-zlib-asks-the-processor.patch) is a local adjustment to the bundled zlib CPU detection code. Third-party source fragments remain subject to the applicable upstream notices.
 
+## Small Android target
+
+[The patches 03 to 06](runtime/patches/android-small) are local changes to Node.js and to the ICU, brotli and zstd files it bundles, and remain under the licenses of those projects. Patches 01 and 02 are those of the Android target. [lighten.mjs](runtime/small/lighten.mjs) uses the minifier of [rolldown](https://github.com/rolldown/rolldown/blob/main/LICENSE), MIT licensed, which npm downloads.
+
+The library in the release contains Node.js with its bundled components and, linked statically, LLVM's libc++, libunwind and compiler-rt from Android NDK r29. The release carries [Node's license file](notices/Node-LICENSE.txt) and the two notice files of the NDK. Keep them with an app you distribute.
+
 ## Distribution checklist
 
 * Keep the original copyright notices and licenses when redistributing source or compiled artifacts. Inventory the actual binaries you ship, including the NDK C++ runtime. The example APK and simulator app are local diagnostics.
 * The Android image uses Debian, LLVM and an Android NDK sysroot. Review [the NDK](https://developer.android.com/ndk/downloads) and notices in your exact toolchain. The Dockerfile keeps NDK notices in the build environment. The sample does not assemble a complete product notice bundle.
-* Xcode, platform SDKs, Playwright and browser downloads remain external tools. Review the applicable terms for your use. No Apple or Android SDK, runtime binary, signing key or device profile is included in this repository.
+* Xcode, platform SDKs, Playwright and browser downloads remain external tools. Review the applicable terms for your use. No Apple or Android SDK, signing key or device profile is included in this repository.

@@ -1,0 +1,39 @@
+Leave three kinds of ICU data out, about 2.2 MB: collation (Intl.Collator, localeCompare), transliteration and the names of
+units (Intl.NumberFormat with style: 'unit').
+
+--- a/tools/icu/icu_small.json
++++ b/tools/icu/icu_small.json
+@@ -17,7 +17,7 @@
+   "trees": {
+     "ROOT": "locales",
+     "brkitr": "none",
+-    "coll": "locales",
++    "coll": "none",
+     "curr": "locales",
+     "lang": "none",
+     "rbnf": "none",
+@@ -25,17 +25,22 @@
+     "zone": "locales",
+     "converters": "none",
+     "stringprep": "locales",
+-    "translit": "locales",
++    "translit": "none",
+     "brkfiles": "none",
+     "brkdict": "none",
+     "confusables": "none",
+-    "unit": "locales"
++    "unit": "none"
+   },
+   "remove": [
+     "cnvalias.icu",
+     "postalCodeData.res",
+     "genderList.res",
+     "brkitr/root.res",
++    "coll/root.res",
++    "coll/ucadata.icu",
++    "translit/root.res",
++    "unit/root.res",
++    "unit/pool.res",
+     "unames.icu"
+   ],
+   "keep": [

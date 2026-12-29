@@ -1,0 +1,104 @@
+Embed Node's own JavaScript as one zstd frame (runtime/small/pack.mjs) and open it when the library loads. The strings of the built-in
+modules point into the opened text, as they pointed into the library before.
+
+--- a/tools/js2c.cc
++++ b/tools/js2c.cc
+@@ -6,6 +6,7 @@
+ #include <cstdio>
+ #include <functional>
+ #include <map>
++#include <sstream>
+ #include <string>
+ #include <string_view>
+ #include <vector>
+@@ -176,6 +177,7 @@
+ #include "node_builtins.h"
+ #include "node_external_reference.h"
+ #include "node_internals.h"
++#include "zstd.h"
+ 
+ namespace node {
+ 
+@@ -669,6 +671,49 @@
+   return GetDefinitionImpl<uint16_t>(code, var, CodeType::kTwoByte);
+ }
+ 
++// Where a file lies in the packed text of all of them (tools/pack.zst, made by
++// runtime/small/pack.mjs of this recipe).
++struct Packed {
++  size_t offset;
++  size_t length;
++};
++std::map<std::string, Packed> packed_files;
++
++// The piece and what opens it, before the resources that point into it: the
++// library's static variables are made in the order they are written.
++int AddPack(Fragments* definitions) {
++  int error = 0;
++  size_t size = GetFileSize("tools/pack.txt", &error);
++  if (error != 0) return error;
++  std::vector<char> list = ReadFileSync("tools/pack.txt", size, &error);
++  if (error != 0) return error;
++  size = GetFileSize("tools/pack.zst", &error);
++  if (error != 0) return error;
++  std::vector<char> pack = ReadFileSync("tools/pack.zst", size, &error);
++  if (error != 0) return error;
++
++  std::istringstream lines(std::string(list.begin(), list.end()));
++  size_t total = 0;
++  lines >> total;
++  std::string name;
++  Packed place;
++  while (lines >> name >> place.offset >> place.length) {
++    packed_files[name] = place;
++  }
++
++  std::string out = "static const uint8_t pack_raw[] = {\n";
++  for (char c : pack) out += GetCode(static_cast<uint8_t>(c));
++  out += "\n};\n\nstatic const uint8_t* OpenPack() {\n"
++         "  constexpr size_t length = " + std::to_string(total) + ";\n"
++         "  uint8_t* text = new uint8_t[length];\n"
++         "  CHECK_EQ(ZSTD_decompress(text, length, pack_raw, "
++         "sizeof(pack_raw)), length);\n"
++         "  return text;\n}\n"
++         "static const uint8_t* const pack = OpenPack();\n\n";
++  definitions->emplace_back(out.begin(), out.end());
++  return 0;
++}
++
+ int AddModule(const std::string& filename,
+               Fragments* definitions,
+               Fragments* initializers,
+@@ -687,7 +732,20 @@
+   std::string file_id = GetFileId(filename);
+   std::string var = GetVariableName(file_id);
+ 
+-  definitions->emplace_back(GetDefinition(var, code));
++  auto place = packed_files.find(filename);
++  if (place == packed_files.end()) {
++    definitions->emplace_back(GetDefinition(var, code));
++  } else {
++    if (place->second.length != code.size()) {
++      fprintf(stderr, "%s is not as it was packed\n", filename.c_str());
++      return 1;
++    }
++    std::string resource = "static StaticExternalOneByteResource " + var +
++                           "_resource(pack + " +
++                           std::to_string(place->second.offset) + ", " +
++                           std::to_string(code.size()) + ", nullptr);\n";
++    definitions->emplace_back(resource.begin(), resource.end());
++  }
+   std::string source_type = builtins::GetBuiltinSourceTypeName(
+       builtins::GetBuiltinSourceType(file_id, filename));
+   // Initializers of the BuiltinSourceMap:
+@@ -835,6 +893,10 @@
+   Fragments registrations;
+   registrations.reserve(js_files.size() + mjs_files.size() + 1);
+ 
++  int packed = AddPack(&definitions);
++  if (packed != 0) {
++    return packed;
++  }
+   for (const auto& filename : js_files) {
+     int r = AddModule(filename, &definitions, &initializers, &registrations);
+     if (r != 0) {

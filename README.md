@@ -7,6 +7,7 @@
 | What you can use | What you get |
 |---|---|
 | [Build recipes](build.sh) | Source verification, target patches, reduced Node.js 26.15.1 builds and cache checks |
+| [A smaller Node.js for Android](docs/small-android.md) | `libnode.so` in 32 MB instead of 79, at the same pace on a tablet. Build it or [download it](https://github.com/mapo80/node-native-recipes/releases/tag/node-26.15.1-android-arm64-small) |
 | [Runnable example](example/shared/worker.mjs) | A browser page, a macOS process, an Android Activity and an iOS app running the same worker. Native hosts also run a small C extension. |
 | [Cross-platform image add-on](docs/image.md) | One C++17 source with a Node-API binding, a JavaScript version with identical output, and builds for macOS, Windows, Linux, Android and iOS |
 | [TypeScript compiled ahead of time](docs/compile.md) | One TypeScript synthesizer that runs in Node.js and, as a native library without a JIT, on macOS, in the iOS Simulator and on an Android tablet. Linked for iOS devices |
@@ -129,6 +130,7 @@ Commands below assume Bash on Apple silicon and the tools listed on each platfor
 | [Desktop · macOS arm64](docs/desktop.md) | `./build.sh mac` | `./example/mac.sh` | Native process |
 | [Browser](docs/browser.md) | Serve `example/shared` | `node test/browser.mjs` after Playwright setup | Three headless engines |
 | [Android arm64-v8a](docs/mobile.md#android) | `./build.sh android` | `./example/android.sh && ./test/android-emulator.sh` | Debug APK on API 35 emulator |
+| [Android arm64-v8a, small](docs/small-android.md) | `./build.sh android-small` | Your own app | Separate application on a tablet |
 | [iOS Simulator arm64](docs/mobile.md#ios) | `./build.sh ios-simulator` | `./example/ios.sh ios-simulator && ./test/ios-simulator.sh` | iPhone 17 Simulator |
 | [iOS device arm64](docs/mobile.md#ios) | `./build.sh ios` | `./example/ios.sh ios` | Link and binary layout only |
 

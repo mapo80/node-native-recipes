@@ -8,7 +8,7 @@ cp "$sourceRoot/build.sh" "$sourceRoot/.node-version" "$root/"
 cp -R "$sourceRoot/runtime" "$root/"
 here="$root/runtime" version="v$(cat "$root/.node-version")"
 source "$here/cache.sh"
-for system in mac android ios ios-simulator; do
+for system in mac android android-small ios ios-simulator; do
   case "$system" in mac) name=darwin-$(uname -m) ;; *) name="$system-arm64";; esac
   out="$root/out/$system"
   mkdir -p "$out"
@@ -18,13 +18,14 @@ for system in mac android ios ios-simulator; do
   ! valid "$out" "$key" || exit 1
   while IFS= read -r item; do mkdir -p "$out/$(dirname "$item")"; echo "$item" > "$out/$item"; done < <(output_files)
   case "$system" in
+    android-small) executable="$out/libnode.so" ;;
     mac|android) executable="$out/node" ;;
     *) executable="$out/NodeMobile.framework/NodeMobile" ;;
   esac
   chmod +x "$executable"
   manifest "$out" > "$out/artifacts.sha256"
   valid "$out" "$key"
-  if [ "$(uname -s)" = Darwin ] || [ "$system" = android ]; then "$root/build.sh" "$system"; fi
+  if [ "$(uname -s)" = Darwin ] || [ "${system%-small}" = android ]; then "$root/build.sh" "$system"; fi
   chmod -x "$executable"
   if valid "$out" "$key"; then echo "FAIL $system: a non-executable runtime was accepted"; exit 1; fi
   chmod +x "$executable"

@@ -1,0 +1,15 @@
+zlib asks a phone what its processor can do through a helper of the NDK's that is not among its headers; Android answers the question that Linux is asked, so that is asked. Ours.
+--- a/deps/zlib/cpu_features.c
++++ b/deps/zlib/cpu_features.c
+@@ -38,6 +38,11 @@
+ 
+ #ifndef CPU_NO_SIMD
+ 
++#if defined(ARMV8_OS_ANDROID)
++#undef ARMV8_OS_ANDROID
++#define ARMV8_OS_LINUX
++#endif
++
+ #if defined(ARMV8_OS_ANDROID) || defined(ARMV8_OS_LINUX) || \
+     defined(ARMV8_OS_FUCHSIA) || defined(ARMV8_OS_IOS)
+ #include <pthread.h>

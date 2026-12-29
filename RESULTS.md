@@ -22,13 +22,14 @@ The sample was compiled against existing builds of the pinned runtime. The platf
 
 ### Runtime file sizes
 
-These are the uncompressed files actually used by the examples before packaging. The rows exclude app code, add-ons, signing overhead, other frameworks and assets. Download size, installed footprint and memory usage require separate measurements.
+These are the uncompressed files actually used by the examples before packaging. The small Android library is not used by the example ([its page](docs/small-android.md)). The rows exclude app code, add-ons, signing overhead, other frameworks and assets. Download size, installed footprint and memory usage require separate measurements.
 
 | Target | File under `out/` | Bytes | MiB |
 |---|---|---:|---:|
 | Desktop | `mac/node` | 94,909,704 | 90.51 |
 | Android | `android/libnode.so` | 79,154,728 | 75.49 |
 | Android | `android/libc++_shared.so` | 9,290,184 | 8.86 |
+| Android, small | `android-small/libnode.so` | 32,162,616 | 30.67 |
 | iOS Simulator | `ios-simulator/NodeMobile.framework/NodeMobile` | 35,855,024 | 34.19 |
 | iOS device | `ios/NodeMobile.framework/NodeMobile` | 35,707,376 | 34.05 |
 

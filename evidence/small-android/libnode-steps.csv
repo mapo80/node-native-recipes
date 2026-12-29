@@ -1,0 +1,7 @@
+step,bytes,what
+0,79154728,"android target of this repository, stripped (libc++_shared.so beside it: 9290184, or about 1.4 MB stripped)"
+1,46760072,"only node::Start and Node-API visible, unreachable code dropped, identical code folded, no unwind tables, packed relocations"
+2,40075400,"Node's own JavaScript without comments, ICU without collation and transliteration, code whose speed is not felt at -Oz or -Os"
+3,37847176,"V8's optimizing compilers at -Os (SMALL_LEVEL=2)"
+4,34784056,"Node's own JavaScript in one zstd frame, libc++ inside the library, no names of units in ICU"
+5,32162616,"ICU's data compressed, no brotli or zstd encoder, V8's debugger, profiler and snapshot code at -Os"

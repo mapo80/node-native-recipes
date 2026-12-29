@@ -1,0 +1,7 @@
+{
+  "name": "node-native-recipes-small",
+  "private": true,
+  "type": "module",
+  "description": "The minifier used by lighten.mjs",
+  "dependencies": { "rolldown": "1.4.0" }
+}

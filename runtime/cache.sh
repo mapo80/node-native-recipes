@@ -5,7 +5,8 @@ fingerprint() {
     cd "$root" || return 1
     printf '%s\n' "$name" "$version"
     shasum -a 256 build.sh runtime/{cache.sh,versions.sh,without.txt} "runtime/${system%-simulator}.sh"
-    if [ "$system" = android ]; then shasum -a 256 runtime/android/Dockerfile; fi
+    case "$system" in android*) shasum -a 256 runtime/android/Dockerfile ;; esac
+    if [ "$system" = android-small ]; then printf '%s\n' "${SMALL_LEVEL:-2}"; shasum -a 256 runtime/small/{cc.sh,exports.map,lighten.mjs,pack.mjs,package.json,package-lock.json}; fi
     for change in "runtime/patches/${system%-simulator}"/*.patch; do
       if [ -f "$change" ]; then shasum -a 256 "$change"; fi
     done
@@ -15,6 +16,7 @@ output_files() {
   case "$system" in
     mac) echo node ;;
     android) printf '%s\n' node libnode.so libc++_shared.so ;;
+    android-small) echo libnode.so ;;
     ios|ios-simulator) printf '%s\n' NodeMobile.framework/{NodeMobile,Info.plist,LICENSE} ;;
     *) return 1 ;;
   esac
@@ -28,6 +30,7 @@ manifest() {
 }
 valid() {
   case "$system" in
+    android-small) [ -x "$1/libnode.so" ] || return 1 ;;
     mac|android) [ -x "$1/node" ] || return 1 ;;
     ios|ios-simulator) [ -x "$1/NodeMobile.framework/NodeMobile" ] || return 1 ;;
     *) return 1 ;;

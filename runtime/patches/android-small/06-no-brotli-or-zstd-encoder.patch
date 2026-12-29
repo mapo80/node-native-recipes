@@ -1,0 +1,117 @@
+Leave the brotli and zstd encoders out, about 0.6 MB. Both decoders stay. zlib reports ERR_ZLIB_INITIALIZATION_FAILED to a caller that
+asks for an encoder. Deflate and gzip are unchanged.
+
+--- a/deps/brotli/brotli.gyp
++++ b/deps/brotli/brotli.gyp
+@@ -18,29 +18,7 @@
+       'c/dec/static_init.c',
+ 
+       # Encoder
+-      'c/enc/backward_references.c',
+-      'c/enc/backward_references_hq.c',
+-      'c/enc/bit_cost.c',
+-      'c/enc/block_splitter.c',
+-      'c/enc/brotli_bit_stream.c',
+-      'c/enc/cluster.c',
+-      'c/enc/command.c',
+-      'c/enc/compound_dictionary.c',
+-      'c/enc/compress_fragment.c',
+-      'c/enc/compress_fragment_two_pass.c',
+-      'c/enc/dictionary_hash.c',
+-      'c/enc/encode.c',
+-      'c/enc/encoder_dict.c',
+-      'c/enc/entropy_encode.c',
+-      'c/enc/fast_log.c',
+-      'c/enc/histogram.c',
+-      'c/enc/literal_cost.c',
+-      'c/enc/memory.c',
+-      'c/enc/metablock.c',
+-      'c/enc/static_dict.c',
+-      'c/enc/static_dict_lut.c',
+-      'c/enc/static_init.c',
+-      'c/enc/utf8_util.c',
++      'c/enc/none.c',
+     ]
+   },
+   'targets': [
+--- a/deps/zstd/zstd.gyp
++++ b/deps/zstd/zstd.gyp
+@@ -13,8 +13,6 @@
+       # cxx_library(name='entropy')
+       'lib/common/entropy_common.c',
+       'lib/common/fse_decompress.c',
+-      'lib/compress/fse_compress.c',
+-      'lib/compress/huf_compress.c',
+       'lib/decompress/huf_decompress.c',
+ 
+       # cxx_library(name='pool')
+@@ -39,19 +37,7 @@
+       # [no .c files]
+ 
+       # cxx_library(name='compress')
+-      'lib/compress/hist.c',
+-      # glob(compress/zstd*.c)
+-      'lib/compress/zstd_compress.c',
+-      'lib/compress/zstd_compress_literals.c',
+-      'lib/compress/zstd_compress_sequences.c',
+-      'lib/compress/zstd_compress_superblock.c',
+-      'lib/compress/zstd_double_fast.c',
+-      'lib/compress/zstd_fast.c',
+-      'lib/compress/zstd_lazy.c',
+-      'lib/compress/zstd_ldm.c',
+-      'lib/compress/zstd_opt.c',
+-      'lib/compress/zstd_preSplit.c',
+-      'lib/compress/zstdmt_compress.c',
++      'lib/compress/none.c',
+ 
+       # cxx_library(name='decompress')
+       # glob(decompress/zstd*.c)
+--- /dev/null
++++ b/deps/brotli/c/enc/none.c
+@@ -0,0 +1,18 @@
++/* No encoder: none is ever made, so nothing else here is ever called. */
++#include <brotli/encode.h>
++#include "../common/version.h"
++
++BROTLI_BOOL BrotliEncoderSetParameter(BrotliEncoderState* state, BrotliEncoderParameter param, uint32_t value) { return BROTLI_FALSE; }
++BrotliEncoderState* BrotliEncoderCreateInstance(brotli_alloc_func alloc_func, brotli_free_func free_func, void* opaque) { return NULL; }
++void BrotliEncoderDestroyInstance(BrotliEncoderState* state) {}
++BrotliEncoderPreparedDictionary* BrotliEncoderPrepareDictionary(BrotliSharedDictionaryType type, size_t data_size, const uint8_t* data, int quality, brotli_alloc_func alloc_func, brotli_free_func free_func, void* opaque) { return NULL; }
++void BrotliEncoderDestroyPreparedDictionary(BrotliEncoderPreparedDictionary* dictionary) {}
++BROTLI_BOOL BrotliEncoderAttachPreparedDictionary(BrotliEncoderState* state, const BrotliEncoderPreparedDictionary* dictionary) { return BROTLI_FALSE; }
++BROTLI_BOOL BrotliEncoderCompressStream(BrotliEncoderState* state, BrotliEncoderOperation op, size_t* available_in, const uint8_t** next_in, size_t* available_out, uint8_t** next_out, size_t* total_out) { return BROTLI_FALSE; }
++BROTLI_BOOL BrotliEncoderIsFinished(BrotliEncoderState* state) { return BROTLI_TRUE; }
++BROTLI_BOOL BrotliEncoderHasMoreOutput(BrotliEncoderState* state) { return BROTLI_FALSE; }
++/* OpenSSL's, for a certificate sent pressed; it opens those it is sent. */
++size_t BrotliEncoderMaxCompressedSize(size_t input_size) { return 0; }
++BROTLI_BOOL BrotliEncoderCompress(int quality, int lgwin, BrotliEncoderMode mode, size_t input_size, const uint8_t* input, size_t* encoded_size, uint8_t* encoded) { return BROTLI_FALSE; }
++/* Which version the decoder is of: process.versions asks it here. */
++uint32_t BrotliEncoderVersion(void) { return BROTLI_VERSION; }
+--- /dev/null
++++ b/deps/zstd/lib/compress/none.c
+@@ -0,0 +1,25 @@
++/* No encoder: none is ever made, so nothing else here is ever called. */
++#define ZSTD_STATIC_LINKING_ONLY
++#include "../zstd.h"
++#include "../zstd_errors.h"
++
++static size_t none(void) { return (size_t)-ZSTD_error_init_missing; }
++ZSTD_CCtx* ZSTD_createCCtx(void) { return NULL; }
++ZSTD_CCtx* ZSTD_createCCtx_advanced(ZSTD_customMem mem) { return NULL; }
++size_t ZSTD_freeCCtx(ZSTD_CCtx* cctx) { return 0; }
++size_t ZSTD_CCtx_setParameter(ZSTD_CCtx* cctx, ZSTD_cParameter param, int value) { return none(); }
++size_t ZSTD_CCtx_setPledgedSrcSize(ZSTD_CCtx* cctx, unsigned long long size) { return none(); }
++size_t ZSTD_CCtx_reset(ZSTD_CCtx* cctx, ZSTD_ResetDirective reset) { return none(); }
++size_t ZSTD_CCtx_loadDictionary(ZSTD_CCtx* cctx, const void* dict, size_t size) { return none(); }
++size_t ZSTD_compressStream2(ZSTD_CCtx* cctx, ZSTD_outBuffer* output, ZSTD_inBuffer* input, ZSTD_EndDirective op) { return none(); }
++/* OpenSSL's, for a certificate sent pressed; it opens those it is sent. */
++size_t ZSTD_compress(void* dst, size_t capacity, const void* src, size_t size, int level) { return none(); }
++size_t ZSTD_compressBound(size_t size) { return none(); }
++ZSTD_CStream* ZSTD_createCStream_advanced(ZSTD_customMem mem) { return NULL; }
++size_t ZSTD_freeCStream(ZSTD_CStream* stream) { return 0; }
++size_t ZSTD_initCStream(ZSTD_CStream* stream, int level) { return none(); }
++size_t ZSTD_compressStream(ZSTD_CStream* stream, ZSTD_outBuffer* output, ZSTD_inBuffer* input) { return none(); }
++size_t ZSTD_flushStream(ZSTD_CStream* stream, ZSTD_outBuffer* output) { return none(); }
++size_t ZSTD_endStream(ZSTD_CStream* stream, ZSTD_outBuffer* output) { return none(); }
++size_t ZSTD_CStreamInSize(void) { return 1 << 17; }
++size_t ZSTD_CStreamOutSize(void) { return 1 << 17; }

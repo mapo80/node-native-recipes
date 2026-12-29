@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply both patch series to clean copies of precisely the source files they touch. Does not build Node.
+# Apply each patch series to clean copies of precisely the source files they touch. Does not build Node.
 set -euo pipefail
 export LC_ALL=C
 root="$(cd "$(dirname "$0")/.." && pwd)" version=""
@@ -15,7 +15,7 @@ cd "$stage"
 awk -v prefix="$source/" '/^--- a\// {print prefix substr($2,3)}' "$root"/runtime/patches/*/*.patch | sort -u > selection
 test -s selection
 tar -xJf "$root/.build/$source.tar.xz" -T selection
-for target in ios android; do
+for target in ios android android-small; do
   cp -R "$source" "$target"
   for change in "$root/runtime/patches/$target"/*.patch; do
     echo "$target/$(basename "$change")"

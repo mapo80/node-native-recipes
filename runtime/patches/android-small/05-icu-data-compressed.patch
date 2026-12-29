@@ -1,0 +1,77 @@
+Embed ICU's data compressed by zlib and open it when Node starts.
+
+--- a/tools/icu/icu-generic.gyp
++++ b/tools/icu/icu-generic.gyp
+@@ -290,7 +290,8 @@
+                    'action_name': 'rename',
+                    'inputs': [ '<(SHARED_INTERMEDIATE_DIR)/icutmp/icudt<(icu_ver_major)<(icu_endianness).dat' ],
+                    'outputs': [ '<(SHARED_INTERMEDIATE_DIR)/icutmp/icusmdt<(icu_ver_major).dat' ],
+-                   'action': [ 'cp',
++                   'action': [ '<(python)',
++                               'press.py',
+                                '<@(_inputs)',
+                                '<@(_outputs)',
+                              ],
+--- a/src/node_i18n.cc
++++ b/src/node_i18n.cc
+@@ -43,6 +43,7 @@
+ #include "node_i18n.h"
+ #include "node_external_reference.h"
+ #include "simdutf.h"
++#include "zlib.h"
+ 
+ #if defined(NODE_HAVE_I18N_SUPPORT)
+ 
+@@ -552,12 +553,38 @@
+   }
+ }
+ 
++#ifdef NODE_HAVE_SMALL_ICU
++// The 'small' data lies in the library pressed (tools/icu/press.py): four
++// letters, its length before and after, then zlib's bytes. genccode writes an
++// empty double before it in some of its forms, which ICU steps over too.
++// ICU reads it in place, once opened.
++static const char* OpenSmallICU() {
++  const char* at = &SMALL_ICUDATA_ENTRY_POINT[0];
++  if (memcmp(at, "nano", 4) != 0) at += sizeof(double);
++  CHECK_EQ(memcmp(at, "nano", 4), 0);
++  at += 4;
++  uint32_t lengths[2];
++  memcpy(lengths, at, sizeof(lengths));
++  uLongf length = lengths[0];
++  char* data = static_cast<char*>(malloc(length));
++  CHECK_NOT_NULL(data);
++  CHECK_EQ(uncompress(reinterpret_cast<Bytef*>(data),
++                      &length,
++                      reinterpret_cast<const Bytef*>(at + sizeof(lengths)),
++                      lengths[1]),
++           Z_OK);
++  CHECK_EQ(length, lengths[0]);
++  return data;
++}
++#endif
++
+ bool InitializeICUDirectory(const std::string& path, std::string* error) {
+   UErrorCode status = U_ZERO_ERROR;
+   if (path.empty()) {
+ #ifdef NODE_HAVE_SMALL_ICU
+     // install the 'small' data.
+-    udata_setCommonData(&SMALL_ICUDATA_ENTRY_POINT, &status);
++    static const char* const data = OpenSmallICU();
++    udata_setCommonData(data, &status);
+ #else  // !NODE_HAVE_SMALL_ICU
+     // no small data, so nothing to do.
+ #endif  // !NODE_HAVE_SMALL_ICU
+--- /dev/null
++++ b/tools/icu/press.py
+@@ -0,0 +1,10 @@
++# press.py <from> <to>: four letters to know it by, the length before and after, then the bytes as zlib presses them (src/node_i18n.cc opens them).
++import struct
++import sys
++import zlib
++
++with open(sys.argv[1], 'rb') as file:
++  data = file.read()
++pressed = zlib.compress(data, 9)
++with open(sys.argv[2], 'wb') as file:
++  file.write(b'nano' + struct.pack('<II', len(data), len(pressed)) + pressed)
