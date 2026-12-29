@@ -37,7 +37,8 @@ Check your dependencies before you change over. Beyond [the options removed from
 | Node's own JavaScript without comments (7.4 to 4.5 MB), ICU without two kinds of data, `-Oz` or `-Os` for code whose speed is not felt: OpenSSL's protocol code, ICU, most of `src/` | 40.08 MB |
 | V8's optimizing compilers at `-Os`. They work on threads of their own | 37.85 MB |
 | Node's own JavaScript in one zstd frame, 4.5 MB in 0.8, opened when the library loads. libc++ inside | 34.78 MB |
-| ICU's data compressed. No brotli or zstd encoder. V8's debugger, profiler and snapshot code at `-Os` | **32.16 MB** |
+| ICU's data compressed. No brotli or zstd encoder. This is the library in the release | **32.16 MB** |
+| V8's debugger, profiler, logging, start-up, snapshot, big integer and date code at `-Os`. This is what `./build.sh android-small` makes | **32.11 MB** |
 
 [Exact bytes](../evidence/small-android/libnode-steps.csv). [cc.sh](../runtime/small/cc.sh) lists which code gets which setting. V8's runtime, the calls between JavaScript and add-ons, libuv, zlib and the ciphers of a connection stay at full speed.
 
@@ -53,6 +54,8 @@ We asked a separate application on a tablet with a Snapdragon 8 Gen 1 and Androi
 | First start after installing, to the title, mean of 4 | 1.78 s | 1.59 s |
 
 Its deterministic state after 600 steps and two pictures were the same to the byte. [Sessions](../evidence/small-android/sessions.csv) · [First starts](../evidence/small-android/first-starts.csv).
+
+**On a standalone headset** (Quest 2, 72 pictures a second at most), sessions of 60 seconds: 71.4, 71.2, 70.9 before and 71.5, 71.8, 71.5 with the small library in one scene, 71.9 and 71.8 in another.
 
 **Read these with care.** One small session had 164 late pictures and the other three did not. We cannot explain it. The packages differed in more than Node, as the next section says, so the faster start is not Node's alone. This tablet had time to spare. On a device that is at its limit, measure `SMALL_LEVEL=1` too: it keeps V8's compilers at `-O3` for about 2.2 MB more.
 
@@ -77,4 +80,19 @@ Compressing pictures again without loss gave nothing. Neither did leaving out Op
 
 ## Status
 
-The library in the release is the one that ran on the tablet. It was made from the same patches, scripts and settings in our own build tree. A build of it from a clean checkout of this repository is under way and not finished; patches and cache checks pass. The small library has not run with [the counter example](../example/android.sh), which uses the `android` target.
+**A build from nothing works.** On 29 December 2026 `./build.sh android-small` ran from the sources to the checked library on Linux x86-64 with 5 processors of a shared server, in 6 hours 33 minutes.
+
+**It is not the library in the release, byte for byte.** It is 49,152 bytes smaller. We had built the released one in steps, in one tree. Between two steps we added V8's debugger, profiler, logging, start-up, snapshot, big integer and date code to the list in `cc.sh`. Ninja compares command lines, and ours still named the same `cc.sh`, so it kept the old objects at `-O3`. Everything else has the same settings.
+
+| | In the release | Built by this recipe |
+|---|---|---|
+| Size | 32,162,616 bytes | 32,113,464 bytes |
+| Those parts of V8 | `-O3` | `-Os` |
+| Ran on devices | The tablet above and the headset below | None |
+| Android 10's own loader and C library, under qemu | Same answers from both | Same answers from both |
+
+A second build in another folder, with every object made again by the current `cc.sh`, has the same 6,408,657 instructions as the recipe's, addresses aside. The path of the build folder is inside the library, so two folders never give the same checksum.
+
+**If you wrap a compiler, put the wrapper's version in its name.** Otherwise an edited wrapper changes nothing until the objects are deleted. This recipe starts from an empty tree each time.
+
+The small library has not run with [the counter example](../example/android.sh), which uses the `android` target.

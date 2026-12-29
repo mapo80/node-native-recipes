@@ -4,4 +4,5 @@ step,bytes,what
 2,40075400,"Node's own JavaScript without comments, ICU without collation and transliteration, code whose speed is not felt at -Oz or -Os"
 3,37847176,"V8's optimizing compilers at -Os (SMALL_LEVEL=2)"
 4,34784056,"Node's own JavaScript in one zstd frame, libc++ inside the library, no names of units in ICU"
-5,32162616,"ICU's data compressed, no brotli or zstd encoder, V8's debugger, profiler and snapshot code at -Os"
+5,32162616,"ICU's data compressed, no brotli or zstd encoder (the library in the release)"
+6,32113464,"V8's debugger, profiler, logging, start-up, snapshot, big integer and date code at -Os (a build of this recipe from nothing)"
